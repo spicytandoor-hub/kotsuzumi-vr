@@ -59,6 +59,10 @@
     bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     background:rgba(122,84,20,.92);border-color:#ffd98a;color:#fff3da;font-weight:700}
   #squeezeBtn small{display:block;font-size:10px;letter-spacing:.15em;font-weight:400;opacity:.85}
+  #rightTrigBtn{position:fixed;right:10px;z-index:6;display:none;min-height:56px;
+    bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:rgba(140,52,38,.92);border-color:#ffb35c;color:#fff3da;font-weight:700}
+  #rightTrigBtn small{display:block;font-size:10px;letter-spacing:.15em;font-weight:400;opacity:.85}
   #homeBtn{position:fixed;left:12px;z-index:6;display:none;min-height:48px;
     top:calc(64px + env(safe-area-inset-top,0px));
     background:rgba(70,42,16,.88);border-color:#ffd98a;color:#fff3da;font-weight:700}
@@ -68,6 +72,16 @@
   #resultStats{font-size:15px;line-height:2;color:#f0deb4;font-variant-numeric:tabular-nums}
   #resultStats b{color:#ffd98a;font-size:20px}
   .hidden{display:none!important}
+  #pauseBtn{position:fixed;right:12px;z-index:6;display:none;min-height:48px;
+    top:calc(64px + env(safe-area-inset-top,0px));
+    background:rgba(70,42,16,.88);border-color:#ffd98a;color:#fff3da;font-weight:700}
+  #pausePanel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);
+    z-index:8;display:none;width:min(440px,calc(100vw - 32px));text-align:center;
+    background:rgba(24,13,6,.94);border:1px solid rgba(216,178,106,.6);
+    border-radius:16px;padding:22px 20px 18px}
+  #pausePanel h2{margin:0 0 6px;font-size:26px;letter-spacing:.35em;color:#f3dfae}
+  #pausePanel p{margin:0 0 16px;font-size:13px;line-height:1.7;color:#e6d3ae}
+  #pausePanel .row{justify-content:center}
   #viewHint{position:fixed;left:50%;transform:translateX(-50%);z-index:6;display:none;
     top:calc(122px + env(safe-area-inset-top,0px));width:min(620px,calc(100vw - 24px));
     background:rgba(24,13,6,.78);border:1px solid rgba(216,178,106,.45);border-radius:12px;
@@ -99,8 +113,11 @@
     <h1>小鼓リズムゲーム</h1>
     <p>薄暗い能舞台に、上から光る音符ブロックが降ってくる。判定の輪に重なった瞬間に打て。
        VRではボタンではなく、左手に持った小鼓の革に右手（コントローラーを持ったまま）を当てて打つ。
-       当てる速さで4種の音（弱い順にチ・タ・プ・ポン）が決まり、音符と同じ音で打たないと判定されない。今の音は手元の小鼓の打面の縁と、目の前の同じ色の輪が光って示す（チ青・タ緑・プ黄・ポン赤）。左トリガー／グリップを引くと調べ（紐）を締めて音が高くなる。ポンは左で締めて打つとボーナス。
-       画面ではパッドのタップ、PCは D・F・J・K（Shift長押しで締める）。「観覧」では部屋の中を歩き回り、右奥の一角に置いた小鼓・大鼓・締め太鼓を手に取って叩ける。演奏中と結果画面の「ホームに戻る」で難易度選択に戻れる。</p>
+       音はトリガーの組み合わせで決まる：両方離す＝チ（青）、右だけ握る＝タ（緑）、左だけ握る＝プ（黄）、両方握る＝ポン（赤）。音符と同じ音で打たないと判定されない。今の音は手元の小鼓の打面の縁と、目の前の同じ色の輪が光って示す。左トリガー／グリップは調べ（紐）を締めて音も高くする。
+       選ぶと説明の本が閉じて左の台に置かれる。もう一度見たい時は、右手で本を指してトリガーを引くと開く。
+       「練習」は音符なしで好きに叩ける。「観覧」では少し高い視点で部屋を歩き回り、右側の棚の小鼓・大鼓・締め太鼓を手に取って叩ける。
+       プレイ中はポーズ札／右手B・左手Yボタン（画面ではポーズボタン／Pキー）で曲とノーツを止め、「最初からやり直す」で即リトライできる。
+       画面ではパッドのタップ、PCは D・F・J・K（Shift＝左トリガー、Space長押し＝右トリガー）。</p>
     <div class="diff" role="group" aria-label="難易度">
       <button data-diff="0" aria-pressed="true">序<small>ゆったり</small></button>
       <button data-diff="1" aria-pressed="false">破<small>ほどよく</small></button>
@@ -109,12 +126,13 @@
     <div class="row">
       <button id="vrBtn" class="vr" type="button">VRに入る</button>
       <button id="startBtn" class="primary" type="button">この画面で始める</button>
+      <button id="practiceBtn" type="button">練習する</button>
       <button id="viewBtn" type="button">観覧する</button>
       <button id="escapeBtn" class="escape hidden" type="button">枠なしで開き直す</button>
     </div>
     <a id="directLink" class="hidden" target="_top" rel="noopener">枠なしで開く（押す／長押し）</a>
-    <p id="vrStatus" role="status">VR状態: 確認中…（build 1212-6）</p>
-    <p id="vrNote">Meta Quest のブラウザでこのページを開くと「VRに入る」が使える。VRの中では、浮かぶ札をコントローラーで指してトリガーで選ぶ。</p>
+    <p id="vrStatus" role="status">VR状態: 確認中…（build 1212-8）</p>
+    <p id="vrNote">Meta Quest のブラウザでこのページを開くと「VRに入る」が使える。VRの中では、説明の本をコントローラーで指してトリガーで選ぶ。</p>
   </div>
   <div id="resultView" class="hidden">
     <h1 id="rankTitle">結果</h1>
@@ -132,8 +150,19 @@
   <button data-lane="2" style="background:rgba(176,116,32,.9)">プ<small>J</small></button>
   <button data-lane="3" style="background:rgba(168,50,38,.9)">ポン<small>K</small></button>
 </div>
-<button id="squeezeBtn">調べを締める<small>長押し／Shift</small></button>
+<button id="squeezeBtn">左トリガー（調べ）<small>長押し／Shift</small></button>
+<button id="rightTrigBtn">右トリガー<small>長押し／Space</small></button>
 <button id="homeBtn" type="button">ホームに戻る</button>
+<button id="pauseBtn" type="button">ポーズ</button>
+<div id="pausePanel" role="dialog" aria-label="ポーズ">
+  <h2>ポーズ</h2>
+  <p>曲とノーツは止まっている。<br>ミスしたら、すぐ最初からやり直せる。</p>
+  <div class="row">
+    <button id="resumeBtn" class="primary" type="button">再開する</button>
+    <button id="restartBtn" type="button">最初からやり直す</button>
+    <button id="pauseHomeBtn" type="button">ホームに戻る</button>
+  </div>
+</div>
 <div id="viewHint"></div>
 <div id="joy"><div id="joyKnob"></div></div>
 <button id="putBtn" type="button">置く</button>
@@ -148,7 +177,7 @@
    browser, framed page, permissions policy) even though the user
    still needs a tappable button that tries and reports the error. */
 (function(){
-  var BUILD='1212-6';
+  var BUILD='1212-8';
   var btn=document.getElementById('vrBtn');
   var st=document.getElementById('vrStatus');
   var note=document.getElementById('vrNote');
@@ -331,10 +360,10 @@ window.addEventListener('error',function(e){showErr('エラー: '+(e.message||e.
 
 /* ---------- constants ---------- */
 var LANES=[
-  {name:'チ', x:-0.78, color:0x4a90c4, css:'#7db8e8', freq:300},
-  {name:'タ', x:-0.26, color:0x3fae7c, css:'#6fd3a4', freq:392},
-  {name:'プ', x: 0.26, color:0xe09a2e, css:'#ffc46b', freq:523},
-  {name:'ポン',x: 0.78, color:0xd94f3d, css:'#ff8a76', freq:784}
+  {name:'チ', x:-0.78, color:0x4a90c4, css:'#7db8e8', freq:820},
+  {name:'タ', x:-0.26, color:0x3fae7c, css:'#6fd3a4', freq:875},
+  {name:'プ', x: 0.26, color:0xe09a2e, css:'#ffc46b', freq:250},
+  {name:'ポン',x: 0.78, color:0xd94f3d, css:'#ff8a76', freq:824}
 ];
 var HIT_Z=0.85, SPAWN_Z=-6.2, NOTE_Y=1.32;
 var DIFFS=[
@@ -346,6 +375,8 @@ var state={mode:'menu', diff:window.__initialDiff||0, score:0, combo:0, maxCombo
   counts:{perfect:0,good:0,miss:0}, notes:[], chart:[], songStart:0,
   songEnd:0, schedBeat:-1, kakegoeBar:-1,
   squeeze:0, squeezeKey:false, squeezeTouch:false,
+  rightKey:false, rightTouch:false, leftHeld:false, rightHeld:false,
+  leftTrigVal:0, rightTrigVal:0,
   pressure:0, pressureVel:0, prevPressureRaw:0, impact:0,
   struckLane:-1, previewLane:-1};
 var reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -379,7 +410,8 @@ var rig=new THREE.Group(); rig.position.set(0,0,2.0); scene.add(rig);
 var baseRigY=0; /* rig height compensation for 'local' reference space */
 function resetRig(){ rig.position.set(0,baseRigY,2.0); rig.rotation.set(0,0,0); }
 var camera=new THREE.PerspectiveCamera(66,innerWidth/innerHeight,0.05,60);
-camera.position.set(0,1.6,0.9); rig.add(camera);
+camera.position.set(0,1.6,0.9);
+var headGroup=new THREE.Group(); rig.add(headGroup); headGroup.add(camera);
 
 scene.add(new THREE.HemisphereLight(0xffd9a0,0x1c0e04,0.28));
 var key=new THREE.DirectionalLight(0xffc98a,0.65);
@@ -418,36 +450,148 @@ var floorTex=makeTex(1024,1024,woodDraw('#b98a52','#6e4a22',9));
 floorTex.wrapS=floorTex.wrapT=THREE.RepeatWrapping; floorTex.repeat.set(2,2);
 var wallTex=makeTex(1024,512,woodDraw('#c49a5e','#7d5527',12));
 
-/* mirror board: pine painting (kagami-ita) */
-var pineTex=makeTex(1024,640,function(g,w,h){
-  woodDraw('#caa066','#8a5f2c',14)(g,w,h);
-  var grad=g.createRadialGradient(w*0.5,h*0.45,80,w*0.5,h*0.5,w*0.75);
-  grad.addColorStop(0,'rgba(255,225,170,0.35)'); grad.addColorStop(1,'rgba(70,40,10,0.25)');
+/* Mirror board (kagami-ita): a flat painting of an old pine on the
+   vertical plank wall, in the traditional composition — broad dark
+   green foliage pads spreading left and right, a thick gnarled
+   trunk a little right of centre, and a rock-like root flare at
+   its foot. Drawn as flat shapes with a dark outline, not as a
+   realistic tree. */
+var pineTex=makeTex(1536,832,function(g,w,h){
+  woodDraw('#d2a464','#96682f',18)(g,w,h);
+  var grad=g.createRadialGradient(w*0.5,h*0.42,90,w*0.5,h*0.5,w*0.78);
+  grad.addColorStop(0,'rgba(255,230,175,0.32)'); grad.addColorStop(1,'rgba(70,40,10,0.22)');
   g.fillStyle=grad; g.fillRect(0,0,w,h);
-  function branch(x,y,ang,len,wid,depth){
-    if(depth<=0||len<14) return;
-    var x2=x+Math.cos(ang)*len, y2=y+Math.sin(ang)*len;
-    g.strokeStyle=depth>3?'#5d3d1e':'#6e4a24'; g.lineWidth=wid; g.lineCap='round';
-    g.beginPath(); g.moveTo(x,y);
-    g.quadraticCurveTo(x+Math.cos(ang-0.25)*len*0.55,y+Math.sin(ang-0.25)*len*0.55,x2,y2); g.stroke();
-    branch(x2,y2,ang-0.42,len*0.72,wid*0.65,depth-1);
-    branch(x2,y2,ang+0.30,len*0.68,wid*0.6,depth-1);
-    if(depth<=3) foliage(x2,y2,len*0.85);
-  }
-  function foliage(x,y,r){
-    var greens=['#2e6b3e','#3a7d47','#478c50','#265c34'];
-    for(var i=0;i<46;i++){
-      var a=(i*137.5)%360*Math.PI/180, d=((i*61)%100)/100*r;
-      var fx=x+Math.cos(a)*d*1.25, fy=y+Math.sin(a)*d*0.42;
-      g.fillStyle=greens[i%4]; g.globalAlpha=0.85;
-      g.beginPath(); g.ellipse(fx,fy,r*0.34,r*0.15,a,0,Math.PI*2); g.fill();
+  function rnd(seed){ var x=Math.sin(seed*127.1)*43758.5453; return x-Math.floor(x); }
+  /* tapered, gently arched branch from trunk to a foliage pad */
+  function branch(x1,y1,x2,y2,wid,bend){
+    var cx=(x1+x2)/2, cy=(y1+y2)/2-bend;
+    g.strokeStyle='#5d3a20'; g.lineCap='round';
+    var px=x1, py=y1;
+    for(var i=1;i<=14;i++){
+      var t=i/14, u=1-t;
+      var x=u*u*x1+2*u*t*cx+t*t*x2, y=u*u*y1+2*u*t*cy+t*t*y2;
+      g.lineWidth=Math.max(3,wid*(1-t*0.78));
+      g.beginPath(); g.moveTo(px,py); g.lineTo(x,y); g.stroke();
+      px=x; py=y;
     }
-    g.globalAlpha=1;
   }
-  branch(w*0.30,h*0.98,-Math.PI/2+0.18,h*0.42,26,5);
-  branch(w*0.36,h*0.86,-Math.PI/2-0.55,h*0.30,15,4);
-  branch(w*0.26,h*0.78,-Math.PI/2+0.75,h*0.28,13,4);
-  foliage(w*0.32,h*0.34,78); foliage(w*0.58,h*0.46,62); foliage(w*0.15,h*0.52,55); foliage(w*0.72,h*0.60,44);
+  /* rock-like root mound behind the trunk foot */
+  (function rock(){
+    var pts=[[0.395,1.0],[0.425,0.915],[0.50,0.855],[0.60,0.865],
+             [0.685,0.925],[0.715,1.0]];
+    g.beginPath();
+    pts.forEach(function(p,i){
+      if(i===0) g.moveTo(p[0]*w,p[1]*h); else g.lineTo(p[0]*w,p[1]*h);
+    });
+    g.closePath();
+    var rg=g.createLinearGradient(0,h*0.84,0,h);
+    rg.addColorStop(0,'#a08a6e'); rg.addColorStop(1,'#6e5c46');
+    g.fillStyle=rg; g.fill();
+    g.strokeStyle='#4f3f2c'; g.lineWidth=5; g.stroke();
+    g.strokeStyle='rgba(70,55,38,0.65)'; g.lineWidth=3;
+    [[0.50,0.855,0.47,1.0],[0.60,0.865,0.62,1.0],[0.425,0.915,0.56,0.95],
+     [0.685,0.925,0.54,0.97]].forEach(function(l){
+      g.beginPath(); g.moveTo(l[0]*w,l[1]*h); g.lineTo(l[2]*w,l[3]*h); g.stroke();
+    });
+    g.fillStyle='rgba(215,195,160,0.5)';
+    g.beginPath(); g.ellipse(w*0.52,h*0.90,w*0.055,h*0.028,-0.4,0,Math.PI*2); g.fill();
+  })();
+  /* branches first, so the pads cover their tips */
+  branch(w*0.545,h*0.38,w*0.41,h*0.32,w*0.030,h*0.05);
+  branch(w*0.535,h*0.58,w*0.25,h*0.50,w*0.040,h*0.06);
+  branch(w*0.545,h*0.68,w*0.35,h*0.64,w*0.036,h*0.04);
+  branch(w*0.565,h*0.50,w*0.73,h*0.53,w*0.042,h*0.05);
+  branch(w*0.575,h*0.66,w*0.67,h*0.67,w*0.028,h*0.03);
+  branch(w*0.55,h*0.34,w*0.545,h*0.23,w*0.034,h*0.01);
+  /* thick gnarled trunk, a little right of centre */
+  (function trunk(){
+    g.beginPath();
+    g.moveTo(w*0.478,h*1.0);
+    g.bezierCurveTo(w*0.495,h*0.83,w*0.548,h*0.72,w*0.526,h*0.56);
+    g.bezierCurveTo(w*0.512,h*0.45,w*0.534,h*0.35,w*0.550,h*0.27);
+    g.bezierCurveTo(w*0.560,h*0.25,w*0.572,h*0.25,w*0.578,h*0.28);
+    g.bezierCurveTo(w*0.568,h*0.42,w*0.602,h*0.55,w*0.616,h*0.72);
+    g.bezierCurveTo(w*0.630,h*0.86,w*0.652,h*0.94,w*0.672,h*1.0);
+    g.closePath();
+    var tg=g.createLinearGradient(w*0.48,0,w*0.67,0);
+    tg.addColorStop(0,'#8a5a30'); tg.addColorStop(0.45,'#6e4525');
+    tg.addColorStop(1,'#472a15');
+    g.fillStyle=tg; g.fill();
+    g.strokeStyle='#38200e'; g.lineWidth=5; g.stroke();
+    /* bark fissures following the trunk's bend */
+    for(var i=0;i<9;i++){
+      var bx=0.50+i*0.019, sway=(rnd(i+3)-0.5)*0.02;
+      g.strokeStyle=i%2?'rgba(46,26,12,0.75)':'rgba(160,110,64,0.6)';
+      g.lineWidth=3.5;
+      g.beginPath(); g.moveTo(w*bx,h*0.99);
+      g.bezierCurveTo(w*(bx+0.028+sway),h*0.80,w*(bx+0.012),h*0.62,
+                      w*(0.532+i*0.005),h*(0.34+rnd(i)*0.1));
+      g.stroke();
+    }
+    /* root flares gripping the rock */
+    g.strokeStyle='#5a3c22'; g.lineCap='round';
+    [[0.52,0.94,0.435,1.0,0.034],[0.60,0.94,0.69,1.0,0.032],
+     [0.56,0.96,0.545,1.0,0.028]].forEach(function(r){
+      g.lineWidth=w*r[4];
+      g.beginPath(); g.moveTo(w*r[0],h*r[1]);
+      g.quadraticCurveTo(w*((r[0]+r[2])/2),h*0.965,w*r[2],h*r[3]); g.stroke();
+    });
+  })();
+  /* one flat foliage pad: scalloped silhouette, dark outline,
+     needle strokes inside */
+  function pad(cx,cy,rx,ry,seed){
+    var pts=[], N=28, i, a;
+    for(i=0;i<N;i++){
+      a=i/N*Math.PI*2;
+      var mod=1+0.09*Math.sin(a*5+seed)+0.05*Math.sin(a*9+seed*2.3);
+      var sy=Math.sin(a)>0?0.82:1.0; /* flatter underside */
+      pts.push([cx+Math.cos(a)*rx*mod, cy+Math.sin(a)*ry*mod*sy]);
+    }
+    var path=new Path2D();
+    var mx=(pts[0][0]+pts[N-1][0])/2, my=(pts[0][1]+pts[N-1][1])/2;
+    path.moveTo(mx,my);
+    for(i=0;i<N;i++){
+      var p=pts[i], q=pts[(i+1)%N];
+      path.quadraticCurveTo(p[0],p[1],(p[0]+q[0])/2,(p[1]+q[1])/2);
+    }
+    path.closePath();
+    var fg=g.createLinearGradient(0,cy-ry,0,cy+ry);
+    fg.addColorStop(0,'#358a4e'); fg.addColorStop(0.55,'#256f3e');
+    fg.addColorStop(1,'#1a5530');
+    g.fillStyle=fg; g.fill(path);
+    g.save(); g.clip(path);
+    var greens=['rgba(95,180,110,0.55)','rgba(64,150,86,0.6)',
+                'rgba(18,64,36,0.55)','rgba(130,205,140,0.4)'];
+    for(i=0;i<150;i++){
+      var na=rnd(seed*10+i)*Math.PI*2, nd=Math.sqrt(rnd(seed*20+i+1));
+      var nx=cx+Math.cos(na)*nd*rx*0.92, ny=cy+Math.sin(na)*nd*ry*0.82;
+      var dir=-Math.PI/2+(rnd(seed*30+i)-0.5)*1.5, nl=ry*(0.16+rnd(i+seed)*0.14);
+      g.strokeStyle=greens[i%4]; g.lineWidth=2.6;
+      g.beginPath(); g.moveTo(nx,ny);
+      g.lineTo(nx+Math.cos(dir)*nl,ny+Math.sin(dir)*nl); g.stroke();
+    }
+    /* scalloped shadow rows along the underside */
+    g.strokeStyle='rgba(13,48,27,0.6)'; g.lineWidth=4;
+    for(var row=0;row<2;row++){
+      var ry2=cy+ry*(0.28+row*0.34), span=rx*(0.82-row*0.16);
+      for(var sx=-span;sx<span;sx+=rx*0.24){
+        g.beginPath();
+        g.arc(cx+sx+rx*0.12,ry2,rx*0.12,Math.PI*0.08,Math.PI*0.92);
+        g.stroke();
+      }
+    }
+    g.restore();
+    g.strokeStyle='#123c22'; g.lineWidth=5; g.stroke(path);
+  }
+  /* canopy: broad pads spreading to both edges of the board */
+  pad(w*0.545,h*0.195,w*0.205,h*0.115,1.7);  /* crown */
+  pad(w*0.385,h*0.305,w*0.115,h*0.068,4.1);  /* upper left */
+  pad(w*0.195,h*0.475,w*0.175,h*0.105,2.6);  /* left */
+  pad(w*0.520,h*0.435,w*0.170,h*0.100,5.3);  /* centre */
+  pad(w*0.770,h*0.520,w*0.195,h*0.112,3.4);  /* right */
+  pad(w*0.305,h*0.625,w*0.155,h*0.092,6.0);  /* lower left */
+  pad(w*0.675,h*0.665,w*0.125,h*0.075,7.2);  /* lower right */
+  pad(w*0.430,h*0.720,w*0.105,h*0.062,8.5);  /* low, left of trunk */
 });
 var shojiTex=makeTex(512,512,function(g,w,h){
   g.fillStyle='#f2ddae'; g.fillRect(0,0,w,h);
@@ -504,7 +648,8 @@ gravel.rotation.x=-Math.PI/2; gravel.position.set(0,-0.5,5.6); scene.add(gravel)
 /* mirror board + back wall */
 var board=new THREE.Mesh(new THREE.BoxGeometry(8.6,4.6,0.18),
   [matDarkWood,matDarkWood,matDarkWood,matDarkWood,
-   new THREE.MeshStandardMaterial({map:pineTex,roughness:0.75}),matDarkWood]);
+   new THREE.MeshStandardMaterial({map:pineTex,roughness:0.75,
+     emissive:0xffffff,emissiveMap:pineTex,emissiveIntensity:0.22}),matDarkWood]);
 board.position.set(0,2.3,-6.9); board.receiveShadow=true; scene.add(board);
 
 /* side shoji walls */
@@ -551,15 +696,91 @@ var lanterns=[];
 });
 
 /* ---------- instrument props ---------- */
+/* One shirabe cord as four segments through five points. Both ends
+   sit inside the head's outer frame (radius 0.088 < head 0.105, at
+   the head's own height); the shoulders bow just clear of the body
+   flare so the cord never sinks into the dou; and when squeezed,
+   exactly the middle point deflects inward toward the waist. */
+var cordSegGeo=new THREE.CylinderGeometry(0.0042,0.0042,1,6);
+var _cordA=new THREE.Vector3(), _cordB=new THREE.Vector3(),
+    _cordDir=new THREE.Vector3(), _cordUp=new THREE.Vector3(0,1,0);
+function polarPoint(r,a,y){
+  return new THREE.Vector3(Math.cos(a)*r,y,Math.sin(a)*r);
+}
+function updateCord(cord,sq){
+  var midA=(cord.topA+cord.botA)/2;
+  var pts=[
+    polarPoint(0.088,cord.topA,0.130),
+    polarPoint(0.074-0.010*sq,cord.topA+(midA-cord.topA)*0.38,0.072),
+    polarPoint(0.058-0.019*sq,midA,0),
+    polarPoint(0.074-0.010*sq,cord.botA+(midA-cord.botA)*0.38,-0.072),
+    polarPoint(0.088,cord.botA,-0.130)
+  ];
+  for(var i=0;i<4;i++){
+    _cordA.copy(pts[i]); _cordB.copy(pts[i+1]);
+    _cordDir.subVectors(_cordB,_cordA);
+    var len=_cordDir.length();
+    var seg=cord.segs[i];
+    seg.position.addVectors(_cordA,_cordB).multiplyScalar(0.5);
+    seg.scale.set(1,len,1);
+    seg.quaternion.setFromUnitVectors(_cordUp,_cordDir.normalize());
+  }
+}
+/* Shime-daiko shirabe, strung like the kotsuzumi's: from each top
+   hole a rope runs down to the neighbouring bottom hole and vice
+   versa, so the strands cross in a staggered weave. Both ends are
+   tucked inside the head's outer frame (r 0.348 < head 0.37, at the
+   head's own height y ±0.135) and the belly rides just clear of the
+   barrel (r 0.357 + rope 0.0085 < head 0.37), so no part of a rope
+   sticks out past the head's edge. */
+function addShimeRopes(grp,ropeMat){
+  for(var i=0;i<12;i++){
+    var a=i*Math.PI/6, stagger=Math.PI/12;
+    [[a,a+stagger],[a+stagger,a]].forEach(function(pair){
+      var topA=pair[0], botA=pair[1], midA=(topA+botA)/2;
+      var pts=[
+        polarPoint(0.348,topA,0.135),
+        polarPoint(0.357,topA+(midA-topA)*0.38,0.070),
+        polarPoint(0.357,midA,0),
+        polarPoint(0.357,botA+(midA-botA)*0.38,-0.070),
+        polarPoint(0.348,botA,-0.135)
+      ];
+      for(var j=0;j<4;j++){
+        _cordA.copy(pts[j]); _cordB.copy(pts[j+1]);
+        _cordDir.subVectors(_cordB,_cordA);
+        var len=_cordDir.length();
+        var seg=new THREE.Mesh(
+          new THREE.CylinderGeometry(0.0085,0.0085,len,5),ropeMat);
+        seg.position.addVectors(_cordA,_cordB).multiplyScalar(0.5);
+        seg.quaternion.setFromUnitVectors(_cordUp,_cordDir.normalize());
+        grp.add(seg);
+      }
+    });
+  }
+}
 function kotsuzumi(scale,bodyColor){
   var grp=new THREE.Group();
   var pts=[];
-  var prof=[[0.001,-0.13],[0.085,-0.13],[0.10,-0.105],[0.062,-0.055],[0.042,-0.018],
-            [0.040,0],[0.042,0.018],[0.062,0.055],[0.10,0.105],[0.085,0.13],[0.001,0.13]];
+  /* half-profile from centre waist to one rim, mirrored below:
+     waist r35.5, a long smooth grip arc, then the bowl flare
+     opening to the Ø100 end at y=125 (v31 proportions) */
+  var half=[[0.0355,0],[0.036,0.035],[0.0365,0.055],[0.0375,0.075],
+            [0.040,0.092],[0.044,0.105],[0.048,0.115],[0.0505,0.122],
+            [0.050,0.125]];
+  var prof=[[0.001,-0.125],[0.034,-0.125]];
+  for(var hi=half.length-1;hi>=0;hi--) prof.push([half[hi][0],-half[hi][1]]);
+  for(var hj=1;hj<half.length;hj++) prof.push(half[hj]);
+  prof.push([0.034,0.125],[0.001,0.125]);
   prof.forEach(function(p){pts.push(new THREE.Vector2(p[0],p[1]));});
-  var body=new THREE.Mesh(new THREE.LatheGeometry(pts,36),
-    new THREE.MeshStandardMaterial({color:bodyColor,roughness:0.35,metalness:0.15}));
+  var body=new THREE.Mesh(new THREE.LatheGeometry(pts,48),
+    new THREE.MeshStandardMaterial({color:bodyColor,roughness:0.3,metalness:0.12}));
   body.castShadow=true; grp.add(body);
+  /* lacquered rim at each Ø100 end, under the head */
+  [-1,1].forEach(function(sgn){
+    var rim=new THREE.Mesh(new THREE.TorusGeometry(0.0495,0.004,8,44),
+      new THREE.MeshStandardMaterial({color:0x8a2f22,roughness:0.45}));
+    rim.rotation.x=Math.PI/2; rim.position.y=sgn*0.123; grp.add(rim);
+  });
   var headMat=new THREE.MeshStandardMaterial({color:0xf3e5c4,roughness:0.7});
   var heads=[];
   [-1,1].forEach(function(s){
@@ -572,14 +793,20 @@ function kotsuzumi(scale,bodyColor){
   var cordMat=new THREE.MeshStandardMaterial({color:0xc9a24d,roughness:0.8,
     emissive:0xffa64d,emissiveIntensity:0});
   var cords=[];
+  /* alternating from both sides: each top hole also sends a cord
+     down to the neighbouring bottom hole, and vice versa, so the
+     strands cross in a staggered weave around the waist */
   for(var i=0;i<6;i++){
-    var a=i*Math.PI/3;
-    var cord=new THREE.Mesh(new THREE.CylinderGeometry(0.004,0.004,0.27,5),cordMat);
-    cord.position.set(Math.cos(a)*0.072,0,Math.sin(a)*0.072);
-    cord.rotation.z=Math.cos(a)*0.42; cord.rotation.x=-Math.sin(a)*0.42;
-    grp.add(cord);
-    cords.push({mesh:cord,x:cord.position.x,z:cord.position.z,
-      rz:cord.rotation.z,rx:cord.rotation.x});
+    var a=i*Math.PI/3, stagger=Math.PI/6;
+    [[a,a+stagger],[a+stagger,a]].forEach(function(pair){
+      var cord={topA:pair[0],botA:pair[1],segs:[]};
+      for(var j=0;j<4;j++){
+        var seg=new THREE.Mesh(cordSegGeo,cordMat);
+        grp.add(seg); cord.segs.push(seg);
+      }
+      updateCord(cord,0);
+      cords.push(cord);
+    });
   }
   grp.userData.cords=cords; grp.userData.heads=heads; grp.userData.cordMat=cordMat;
   grp.scale.setScalar(scale);
@@ -610,20 +837,14 @@ propO.rotation.z=Math.PI/2.25; scene.add(propO); pulsingProps.push({o:propO,y:0.
     head.position.y=s*0.135; grp.add(head);
   });
   var ropeMat=new THREE.MeshStandardMaterial({color:0xd8c49a,roughness:0.9});
-  for(var i=0;i<12;i++){
-    var a=i*Math.PI/6;
-    var rope=new THREE.Mesh(new THREE.CylinderGeometry(0.011,0.011,0.34,5),ropeMat);
-    rope.position.set(Math.cos(a)*0.375,0,Math.sin(a)*0.375);
-    rope.rotation.z=Math.cos(a)*0.5; rope.rotation.x=-Math.sin(a)*0.5;
-    grp.add(rope);
-  }
+  addShimeRopes(grp,ropeMat);
   scene.add(grp); pulsingProps.push({o:grp,y:0.42,ph:0.25,s:1});
   var grp2=grp.clone(); grp2.position.set(3.1,0.42,-5.3); grp2.scale.setScalar(0.8);
   scene.add(grp2); pulsingProps.push({o:grp2,y:0.42,ph:0.75,s:0.8});
 })();
 
 /* lane guide lines + hit rings (hidden while viewing the room) */
-var laneGuides=new THREE.Group(); scene.add(laneGuides);
+var laneGuides=new THREE.Group(); laneGuides.position.z=-1.45; scene.add(laneGuides);
 var rings=[], ringDiscs=[], ringGlow=[0,0,0,0];
 LANES.forEach(function(lane){
   var lineGeo=new THREE.BufferGeometry().setFromPoints([
@@ -714,8 +935,131 @@ function textPanel(w,h){ /* returns {mesh, canvas, ctx, tex, redraw} */
     new THREE.MeshBasicMaterial({map:tex,transparent:true}));
   return {mesh:mesh,canvas:c,ctx:c.getContext('2d'),tex:tex};
 }
-var vrPanel=textPanel(1.9,1.15);
-vrPanel.mesh.position.set(0,1.62,-0.1); scene.add(vrPanel.mesh);
+var vrPanel=textPanel(1.9,1.25);
+/* The explanation is a book. Open, it floats centre-stage with the
+   four rings waiting behind it; on selection it folds shut like a
+   book and settles on the wooden stand at the player's left.
+   Pointing the right hand at the closed book and pulling the
+   trigger reopens it (pausing the song); its 閉じて戻る button
+   closes it back onto the stand and resumes. */
+var bookGroup=new THREE.Group();
+var BOOK_OPEN_POS=new THREE.Vector3(0,1.62,-0.1);
+var BOOK_STAND_POS=new THREE.Vector3(-1.62,1.04,0.18);
+var BOOK_STAND_ROT={x:-0.42,y:0.38,z:0};
+var BOOK_CLOSED_SCALE=0.42;
+bookGroup.position.copy(BOOK_OPEN_POS); scene.add(bookGroup);
+var coverTex=makeTex(512,336,function(g,w,h){
+  g.fillStyle='#6e1f16'; g.fillRect(0,0,w,h);
+  g.strokeStyle='#c9a24d'; g.lineWidth=6; g.strokeRect(22,22,w-44,h-44);
+  g.lineWidth=2; g.strokeRect(40,40,w-80,h-80);
+  g.textAlign='center'; g.fillStyle='#f3dfae';
+  g.font='700 92px "Hiragino Mincho ProN","Yu Mincho",serif';
+  g.fillText('小鼓リズム',w/2,h/2-6);
+  g.fillStyle='#e0c48a';
+  g.font='40px "Hiragino Mincho ProN","Yu Mincho",serif';
+  g.fillText('説明と難易度',w/2,h/2+74);
+});
+var coverMat=new THREE.MeshStandardMaterial({map:coverTex,roughness:0.65,
+  emissive:0xffa64d,emissiveMap:coverTex,emissiveIntensity:0.12});
+var coverEdge=new THREE.MeshStandardMaterial({color:0x4a140d,roughness:0.8});
+var backCover=new THREE.Mesh(new THREE.BoxGeometry(1.9,1.25,0.035),
+  [coverEdge,coverEdge,coverEdge,coverEdge,coverMat,coverEdge]);
+backCover.position.z=-0.035; bookGroup.add(backCover);
+var pages=new THREE.Mesh(new THREE.BoxGeometry(1.84,1.19,0.03),
+  new THREE.MeshStandardMaterial({color:0xf0e2c0,roughness:0.9}));
+pages.position.z=-0.012; bookGroup.add(pages);
+var bookHinge=new THREE.Group();
+bookHinge.position.set(-0.95,0,0.01); bookGroup.add(bookHinge);
+vrPanel.mesh.position.set(0.95,0,0.012); bookHinge.add(vrPanel.mesh);
+var frontCover=new THREE.Mesh(new THREE.PlaneGeometry(1.9,1.25),coverMat);
+frontCover.position.set(0.95,0,-0.012); frontCover.rotation.y=Math.PI;
+bookHinge.add(frontCover);
+var spine=new THREE.Mesh(new THREE.BoxGeometry(0.06,1.25,0.07),coverEdge);
+bookHinge.add(spine);
+var bookState='open', bookAnim=null, bookContext='menu', bookPause=false;
+function bookStandOrigin(){
+  /* bookGroup origin such that the closed book's centre lands on the stand */
+  var off=new THREE.Vector3(-0.95,0,0.02)
+    .applyEuler(new THREE.Euler(BOOK_STAND_ROT.x,BOOK_STAND_ROT.y,0))
+    .multiplyScalar(BOOK_CLOSED_SCALE);
+  return BOOK_STAND_POS.clone().sub(off);
+}
+function startBookAnim(toClosed,onDone){
+  if(toClosed&&(bookState==='closed'||bookState==='closing')){ if(onDone)onDone(); return; }
+  if(!toClosed&&(bookState==='open'||bookState==='opening')){ if(onDone)onDone(); return; }
+  bookAnim={t:0,dur:1.15,toClosed:toClosed,onDone:onDone||null,
+    fromPos:bookGroup.position.clone(),
+    toPos:toClosed?bookStandOrigin():BOOK_OPEN_POS.clone(),
+    fromScale:bookGroup.scale.x,
+    toScale:toClosed?BOOK_CLOSED_SCALE:1,
+    fromRot:{x:bookGroup.rotation.x,y:bookGroup.rotation.y,z:bookGroup.rotation.z},
+    toRot:toClosed?BOOK_STAND_ROT:{x:0,y:0,z:0},
+    fromHinge:bookHinge.rotation.y,
+    toHinge:toClosed?-Math.PI*0.98:0};
+  bookState=toClosed?'closing':'opening';
+}
+function smooth01(v){ v=Math.max(0,Math.min(1,v)); return v*v*(3-2*v); }
+function updateBook(dt){
+  if(!bookAnim) return;
+  var a=bookAnim; a.t+=dt/a.dur;
+  var t=Math.min(1,a.t), hingeK, moveK;
+  if(a.toClosed){ hingeK=smooth01(t/0.45); moveK=smooth01((t-0.35)/0.65); }
+  else{ moveK=smooth01(t/0.6); hingeK=smooth01((t-0.5)/0.5); }
+  bookHinge.rotation.y=a.fromHinge+(a.toHinge-a.fromHinge)*hingeK;
+  bookGroup.position.lerpVectors(a.fromPos,a.toPos,moveK);
+  var sc=a.fromScale+(a.toScale-a.fromScale)*moveK;
+  bookGroup.scale.setScalar(sc);
+  bookGroup.rotation.set(
+    a.fromRot.x+(a.toRot.x-a.fromRot.x)*moveK,
+    a.fromRot.y+(a.toRot.y-a.fromRot.y)*moveK,
+    a.fromRot.z+(a.toRot.z-a.fromRot.z)*moveK);
+  if(t>=1){
+    bookState=a.toClosed?'closed':'open';
+    var cb=a.onDone; bookAnim=null;
+    if(cb) cb();
+  }
+}
+/* Japanese wooden stand (書見台) at the player's left, holding the book */
+(function buildBookStand(){
+  var stand=new THREE.Group();
+  stand.position.set(BOOK_STAND_POS.x,0,BOOK_STAND_POS.z);
+  stand.rotation.y=BOOK_STAND_ROT.y; scene.add(stand);
+  var board=new THREE.Mesh(new THREE.BoxGeometry(0.98,0.045,0.72),matDarkWood);
+  board.position.set(0,0.94,-0.02); board.rotation.x=BOOK_STAND_ROT.x;
+  board.castShadow=true; board.receiveShadow=true; stand.add(board);
+  var cloth=new THREE.Mesh(new THREE.BoxGeometry(0.9,0.015,0.64),
+    new THREE.MeshStandardMaterial({color:0x2e3a5c,roughness:0.95}));
+  cloth.position.set(0,0.968,-0.02); cloth.rotation.x=BOOK_STAND_ROT.x;
+  stand.add(cloth);
+  var lip=new THREE.Mesh(new THREE.BoxGeometry(0.98,0.07,0.04),matBeam);
+  lip.position.set(0,0.80,0.30); stand.add(lip);
+  [[-0.42,-0.28],[0.42,-0.28],[-0.42,0.28],[0.42,0.28]].forEach(function(pt){
+    var leg=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.92,0.07),matBeam);
+    leg.position.set(pt[0],0.46,pt[1]); leg.castShadow=true; stand.add(leg);
+  });
+  var stretcher=new THREE.Mesh(new THREE.BoxGeometry(0.84,0.05,0.05),matBeam);
+  stretcher.position.set(0,0.18,0.28); stand.add(stretcher);
+  var stretcher2=stretcher.clone(); stretcher2.position.z=-0.28; stand.add(stretcher2);
+  var gold=new THREE.MeshStandardMaterial({color:0xc9a24d,roughness:0.35,metalness:0.6});
+  [-0.46,0.46].forEach(function(x){
+    var cap=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.06,0.74),gold);
+    cap.position.set(x,0.945,-0.02); cap.rotation.x=BOOK_STAND_ROT.x; stand.add(cap);
+  });
+  var plaque=textPanel(0.72,0.20);
+  plaque.mesh.position.set(0,0.56,0.34); stand.add(plaque.mesh);
+  var g=plaque.ctx,W=plaque.canvas.width,H=plaque.canvas.height;
+  g.clearRect(0,0,W,H);
+  g.fillStyle='rgba(26,15,7,0.92)'; rr(g,6,6,W-12,H-12,40); g.fill();
+  g.strokeStyle='rgba(216,178,106,0.85)'; g.lineWidth=5;
+  rr(g,6,6,W-12,H-12,40); g.stroke();
+  g.textAlign='center'; g.textBaseline='middle'; g.fillStyle='#f3dfae';
+  g.font='700 104px "Hiragino Mincho ProN","Yu Mincho",serif';
+  g.fillText('説明の本',W/2,H/2-58);
+  g.fillStyle='#cbb27e';
+  g.font='62px "Hiragino Mincho ProN","Yu Mincho",serif';
+  g.fillText('右手で指してトリガーで開く',W/2,H/2+82);
+  plaque.tex.needsUpdate=true;
+})();
 var vrButtons=[]; /* {x,y,w,h,label,action,hover} in panel-local metres */
 /* roundRect is missing on some headset/older browsers; without a fallback
    the first panel draw throws and the whole script (animation included)
@@ -741,17 +1085,25 @@ function drawVRPanel(title,lines,buttons){
   g.font='35px "Hiragino Mincho ProN","Yu Mincho",serif'; g.fillStyle='#e6d3ae';
   lines.forEach(function(line,i){ g.fillText(line,W/2,162+i*47); });
   vrButtons=buttons;
-  var bw=buttons.length? (W-160)/buttons.length : 0;
-  buttons.forEach(function(b,i){
-    var x=80+i*bw+10, y=H-150, w=bw-20, h=104;
+  var rowCount=1;
+  buttons.forEach(function(b){ rowCount=Math.max(rowCount,(b.row||0)+1); });
+  var rowIndex={};
+  buttons.forEach(function(b){
+    var r=b.row||0;
+    var inRow=buttons.filter(function(x){return (x.row||0)===r;}).length;
+    var idx=rowIndex[r]||0; rowIndex[r]=idx+1;
+    var bw=(W-160)/inRow;
+    var bh=rowCount>1?92:104;
+    var x=80+idx*bw+10, w=bw-20, h=bh;
+    var y=rowCount>1 ? H-218+r*(bh+14) : H-150;
     b.px=x; b.py=y; b.pw=w; b.ph=h;
     g.fillStyle=b.hover?'#c9a24d':(b.primary?'#8e2a1e':'rgba(90,58,24,0.95)');
     rr(g,x,y,w,h,24); g.fill();
     g.strokeStyle='rgba(255,226,160,0.85)'; g.lineWidth=3;
     rr(g,x,y,w,h,24); g.stroke();
     g.fillStyle=b.hover?'#2a1804':'#fff3da';
-    g.font='700 46px "Hiragino Mincho ProN","Yu Mincho",serif';
-    g.fillText(b.label,x+w/2,y+68);
+    g.font='700 '+(b.label.length>4?40:46)+'px "Hiragino Mincho ProN","Yu Mincho",serif';
+    g.fillText(b.label,x+w/2,y+h/2+17);
   });
   vrPanel.tex.needsUpdate=true;
 }
@@ -760,10 +1112,18 @@ function drawVRPanel(title,lines,buttons){
    and redraw + re-upload the whole panel texture at frame rate,
    which stalls the Quest */
 var menuButtons=[
-  {label:'序',action:function(){startGame(0);}},
-  {label:'破',action:function(){startGame(1);}},
-  {label:'急',action:function(){startGame(2);},primary:true},
-  {label:'観覧',action:function(){enterView();}}];
+  {label:'序',row:0,action:function(){startGame(0);}},
+  {label:'破',row:0,action:function(){startGame(1);}},
+  {label:'急',row:0,action:function(){startGame(2);},primary:true},
+  {label:'練習',row:1,action:function(){enterPractice();}},
+  {label:'観覧',row:1,action:function(){enterView();}}];
+var reopenButtons=[
+  {label:'序',row:0,action:function(){startGame(0);}},
+  {label:'破',row:0,action:function(){startGame(1);}},
+  {label:'急',row:0,action:function(){startGame(2);},primary:true},
+  {label:'練習',row:1,action:function(){enterPractice();}},
+  {label:'観覧',row:1,action:function(){enterView();}},
+  {label:'閉じて戻る',row:1,action:function(){closeBookReturn();}}];
 var resultButtons=[
   {label:'もう一度',action:function(){startGame(state.diff);},primary:true},
   {label:'ホームに戻る',action:function(){goHome();}}];
@@ -774,18 +1134,34 @@ function clearHover(){
     vrHomeHover=false; drawVRHomeBtn(false);
   }
 }
-function showVRMenu(){
-  vrPanel.mesh.visible=true;
+function showVRMenu(reopen){
+  bookContext=reopen?'reopen':'menu';
   drawVRPanel('小鼓リズムゲーム',
     ['左手の小鼓の革を、右手で叩け','音符が輪に重なった瞬間に、同じ音で打て',
-     '弱い順にチ・タ・プ・ポン（青・緑・黄・赤）',
-     '手元の縁と目の前の輪の色＝今の音',
-     '左トリガー＝調べを締める（音は出ない）',
-     '観覧＝部屋を歩き、楽器を手に取れる'],
-    menuButtons);
+     '音はトリガーの組み合わせで決まる',
+     '両方離す＝チ青　右だけ＝タ緑',
+     '左だけ＝プ黄　両方握る＝ポン赤',
+     reopen?'閉じて戻る＝元の場所へ戻って再開'
+           :'練習＝好きに叩ける　観覧＝部屋を歩く'],
+    reopen?reopenButtons:menuButtons);
+}
+function openBookReopen(){
+  if(bookState!=='closed') return;
+  showVRMenu(true);
+  if(state.mode==='playing'&&AC&&AC.state==='running'){
+    bookPause=true;
+    try{ AC.suspend(); }catch(e){}
+  }
+  startBookAnim(false);
+}
+function closeBookReturn(){
+  startBookAnim(true,function(){
+    if(bookPause){ bookPause=false; ensureAudio(); }
+  });
+  bookContext='menu';
 }
 function showVRResult(rank,lines){
-  vrPanel.mesh.visible=true;
+  bookContext='result';
   drawVRPanel('結果　'+rank,lines,resultButtons);
 }
 var vrHud=textPanel(1.7,0.34);
@@ -826,6 +1202,98 @@ function drawVRHomeBtn(hover){
   vrHomeBtn.tex.needsUpdate=true;
 }
 drawVRHomeBtn(false);
+/* pause plaque beside the home plaque, and the pause panel itself:
+   opening it suspends the audio clock, so the song and the notes
+   freeze together; 最初からやり直す restarts the same difficulty
+   at once for full-combo retries */
+var vrPauseBtn=textPanel(0.56,0.24);
+vrPauseBtn.mesh.position.set(0.48,2.02,-0.2);
+vrPauseBtn.mesh.visible=false; scene.add(vrPauseBtn.mesh);
+var vrPauseHover=false;
+function drawVRPauseBtn(hover){
+  var g=vrPauseBtn.ctx,W=vrPauseBtn.canvas.width,H=vrPauseBtn.canvas.height;
+  g.clearRect(0,0,W,H);
+  g.fillStyle=hover?'#c9a24d':'rgba(70,42,16,0.92)';
+  rr(g,6,6,W-12,H-12,48); g.fill();
+  g.strokeStyle='rgba(255,226,160,0.9)'; g.lineWidth=5;
+  rr(g,6,6,W-12,H-12,48); g.stroke();
+  g.textAlign='center'; g.textBaseline='middle';
+  g.fillStyle=hover?'#2a1804':'#fff3da';
+  g.font='700 118px "Hiragino Mincho ProN","Yu Mincho",serif';
+  g.fillText('ポーズ',W/2,H/2+4);
+  vrPauseBtn.tex.needsUpdate=true;
+}
+drawVRPauseBtn(false);
+var pausePanel3D=textPanel(1.55,1.0);
+pausePanel3D.mesh.position.set(0,1.62,-0.1);
+pausePanel3D.mesh.visible=false; scene.add(pausePanel3D.mesh);
+var pauseButtons=[
+  {label:'再開する',row:0,primary:true,action:function(){resumeGame();}},
+  {label:'最初からやり直す',row:0,action:function(){restartGame();}},
+  {label:'ホームに戻る',row:1,action:function(){goHome();}}];
+function drawPausePanel(){
+  var g=pausePanel3D.ctx,W=pausePanel3D.canvas.width,H=pausePanel3D.canvas.height;
+  g.clearRect(0,0,W,H);
+  g.fillStyle='rgba(26,15,7,0.94)'; rr(g,6,6,W-12,H-12,36); g.fill();
+  g.strokeStyle='rgba(216,178,106,0.85)'; g.lineWidth=4;
+  rr(g,6,6,W-12,H-12,36); g.stroke();
+  g.textAlign='center'; g.fillStyle='#f3dfae';
+  g.font='600 72px "Hiragino Mincho ProN","Yu Mincho",serif';
+  g.fillText('ポーズ',W/2,104);
+  g.font='36px "Hiragino Mincho ProN","Yu Mincho",serif'; g.fillStyle='#e6d3ae';
+  g.fillText('曲とノーツは止まっている',W/2,172);
+  g.fillText('ミスしたら、すぐ最初からやり直せる',W/2,222);
+  var rowIndex={};
+  pauseButtons.forEach(function(b){
+    var r=b.row||0;
+    var inRow=pauseButtons.filter(function(x){return (x.row||0)===r;}).length;
+    var idx=rowIndex[r]||0; rowIndex[r]=idx+1;
+    var bw=(W-140)/inRow, bh=96;
+    var x=70+idx*bw+10, w=bw-20, y=H-232+r*(bh+16);
+    b.px=x; b.py=y; b.pw=w; b.ph=bh;
+    g.fillStyle=b.hover?'#c9a24d':(b.primary?'#8e2a1e':'rgba(90,58,24,0.95)');
+    rr(g,x,y,w,bh,24); g.fill();
+    g.strokeStyle='rgba(255,226,160,0.85)'; g.lineWidth=3;
+    rr(g,x,y,w,bh,24); g.stroke();
+    g.fillStyle=b.hover?'#2a1804':'#fff3da';
+    g.font='700 '+(b.label.length>5?42:48)+'px "Hiragino Mincho ProN","Yu Mincho",serif';
+    g.fillText(b.label,x+w/2,y+bh/2+17);
+  });
+  pausePanel3D.tex.needsUpdate=true;
+}
+drawPausePanel();
+var paused=false;
+function setPauseUI(){
+  document.getElementById('pausePanel').style.display=
+    (paused&&!renderer.xr.isPresenting)?'block':'none';
+  document.getElementById('pauseBtn').style.display=
+    ((state.mode==='playing'||state.mode==='practice')&&!paused)?'block':'none';
+}
+function pauseGame(){
+  if(paused||(state.mode!=='playing'&&state.mode!=='practice')) return;
+  if(bookState==='open'||bookState==='opening') return;
+  paused=true;
+  if(state.mode==='playing'&&AC&&AC.state==='running'){
+    try{ AC.suspend(); }catch(e){}
+  }
+  drawPausePanel(); setPauseUI();
+}
+function resumeGame(){
+  if(!paused) return;
+  paused=false; ensureAudio(); setPauseUI();
+}
+function restartGame(){
+  paused=false; setPauseUI();
+  startGame(state.diff);
+}
+function togglePause(){ if(paused) resumeGame(); else pauseGame(); }
+function clearPause(){
+  paused=false;
+  var pp=document.getElementById('pausePanel');
+  if(pp) pp.style.display='none';
+  var pb=document.getElementById('pauseBtn');
+  if(pb) pb.style.display='none';
+}
 
 /* ---------- viewing mode: exhibit corner ----------
    A display table in the right-hand corner of the room holding a
@@ -848,19 +1316,14 @@ function makeShime(scale){
     ring.rotation.x=Math.PI/2; ring.position.y=s*0.128; grp.add(ring);
   });
   var ropeMat=new THREE.MeshStandardMaterial({color:0xd8c49a,roughness:0.9});
-  for(var i=0;i<12;i++){
-    var a=i*Math.PI/6;
-    var rope=new THREE.Mesh(new THREE.CylinderGeometry(0.011,0.011,0.34,5),ropeMat);
-    rope.position.set(Math.cos(a)*0.375,0,Math.sin(a)*0.375);
-    rope.rotation.z=Math.cos(a)*0.5; rope.rotation.x=-Math.sin(a)*0.5;
-    grp.add(rope);
-  }
+  addShimeRopes(grp,ropeMat);
   grp.scale.setScalar(scale);
   return grp;
 }
 var exhibitItems=[], heldItem=null, heldBy=null, returning=[];
+var EXHIBIT_X=4.5, EXHIBIT_Z=-3.55; /* shifted frontward from -4.6 */
 (function buildExhibit(){
-  var table=new THREE.Group(); table.position.set(4.5,0,-4.6); scene.add(table);
+  var table=new THREE.Group(); table.position.set(EXHIBIT_X,0,EXHIBIT_Z); scene.add(table);
   var top=new THREE.Mesh(new THREE.BoxGeometry(0.9,0.08,2.7),matDarkWood);
   top.position.y=0.78; top.castShadow=true; top.receiveShadow=true; table.add(top);
   var shelf=new THREE.Mesh(new THREE.BoxGeometry(0.8,0.05,2.5),matBeam);
@@ -870,7 +1333,7 @@ var exhibitItems=[], heldItem=null, heldBy=null, returning=[];
     leg.position.set(p[0],0.39,p[1]); leg.castShadow=true; table.add(leg);
   });
   var exhibitLight=new THREE.PointLight(0xffc98a,5,5.5,1.8);
-  exhibitLight.position.set(4.1,2.3,-4.6); scene.add(exhibitLight);
+  exhibitLight.position.set(4.1,2.3,EXHIBIT_Z); scene.add(exhibitLight);
   var defs=[
     {name:'小鼓', sub:'こつづみ', type:'kotsu', z:-0.85,
      make:function(){ return kotsuzumi(1.15,0x2b2b30); },
@@ -889,10 +1352,10 @@ var exhibitItems=[], heldItem=null, heldBy=null, returning=[];
     var halo=new THREE.Mesh(new THREE.TorusGeometry(0.34,0.014,8,44),
       new THREE.MeshStandardMaterial({color:0xffc46b,emissive:0xffa64d,
         emissiveIntensity:0.25,roughness:0.4,transparent:true,opacity:0.5}));
-    halo.rotation.x=Math.PI/2; halo.position.set(4.5,0.885,-4.6+d.z); scene.add(halo);
+    halo.rotation.x=Math.PI/2; halo.position.set(EXHIBIT_X,0.885,EXHIBIT_Z+d.z); scene.add(halo);
     var obj=d.make();
     obj.traverse(function(o){ o.castShadow=false; }); /* static shadow map */
-    obj.position.set(4.5,d.y,-4.6+d.z);
+    obj.position.set(EXHIBIT_X,d.y,EXHIBIT_Z+d.z);
     obj.rotation.set(d.rot[0],d.rot[1],d.rot[2]);
     scene.add(obj);
     var item={name:d.name,type:d.type,obj:obj,halo:halo,headY:d.headY,
@@ -901,7 +1364,7 @@ var exhibitItems=[], heldItem=null, heldBy=null, returning=[];
     exhibitItems.push(item);
     /* name plaque on the room side of the table */
     var plaque=textPanel(0.56,0.20);
-    plaque.mesh.position.set(4.02,0.60,-4.6+d.z);
+    plaque.mesh.position.set(4.02,0.60,EXHIBIT_Z+d.z);
     plaque.mesh.rotation.y=-Math.PI/2;
     scene.add(plaque.mesh);
     var g=plaque.ctx,W=plaque.canvas.width,H=plaque.canvas.height;
@@ -934,14 +1397,15 @@ scene.add(viewGuide.mesh);
   g.fillText('観覧',W/2,88);
   g.font='37px "Hiragino Mincho ProN","Yu Mincho",serif'; g.fillStyle='#e6d3ae';
   ['左スティックで歩く　右スティックで向きを変える',
-   '右奥の一角に小鼓・大鼓・締め太鼓',
+   '少し高い視点で歩き回れる',
+   '右側の棚に小鼓・大鼓・締め太鼓',
    '近づいてグリップを握ると手に取れる',
    '反対の手で革を叩くと音が鳴る。離すと元に戻る',
-   '右上の札か Y／B ボタンでホームへ'
+   '左の台の本を右手で開くと説明に戻れる'
   ].forEach(function(line,i){ g.fillText(line,W/2,168+i*56); });
   viewGuide.tex.needsUpdate=true;
 })();
-var VIEW_HINT='観覧中：ドラッグで見回す／WASD・スティックで歩く。右奥の一角の楽器をタップ（VRでは近づいてグリップ）で手に取る。';
+var VIEW_HINT='観覧中（視点は少し高め）：ドラッグで見回す／WASD・スティックで歩く。右側の棚の楽器をタップ（VRでは近づいてグリップ）で手に取る。';
 function setViewHint(text){
   var el=document.getElementById('viewHint');
   if(el) el.textContent=text;
@@ -993,8 +1457,95 @@ function makeGauge(y,label,color){
   lab.tex.needsUpdate=true;
   return fill;
 }
-var gaugeFill=makeGauge(0.05,'調べ',0xffc46b);
-var gaugeFill2=makeGauge(-0.05,'打ち',0xff8a5c);
+var gaugeFill=makeGauge(0.05,'左',0xffc46b);
+var gaugeFill2=makeGauge(-0.05,'右',0xff8a5c);
+
+/* ---------- stylised human hands ----------
+   Not realistic, but clearly a hand: palm, four fingers with three
+   joints each, a thumb, and a kimono-style sleeve cuff. The right
+   hand's palm faces its left side (-X in grip space), because that
+   is the side that strikes the drum; the left hand mirrors it.
+   Fingers curl with the trigger. */
+var skinMat=new THREE.MeshStandardMaterial({color:0xe6b28a,roughness:0.65});
+var sleeveMat=new THREE.MeshStandardMaterial({color:0x2e3a5c,roughness:0.9});
+function makeHand(isLeft){
+  var sign=isLeft?1:-1; /* palm normal: left hand +X, right hand -X */
+  var grp=new THREE.Group();
+  var palm=new THREE.Mesh(new THREE.SphereGeometry(0.052,18,14),skinMat);
+  palm.scale.set(0.62,0.95,1.05);
+  palm.position.set(sign*0.008,0,-0.018); grp.add(palm);
+  var back=new THREE.Mesh(new THREE.SphereGeometry(0.048,16,12),skinMat);
+  back.scale.set(0.7,0.9,0.95);
+  back.position.set(-sign*0.016,0.004,0.012); grp.add(back);
+  var fingers=[];
+  var fingerY=[0.034,0.012,-0.011,-0.032];
+  var fingerLen=[0.072,0.082,0.076,0.058];
+  var fingerR=[0.0115,0.012,0.0115,0.010];
+  for(var f=0;f<4;f++){
+    var pivots=[], parent=grp, baseZ=-0.062;
+    var segLens=[fingerLen[f]*0.42,fingerLen[f]*0.33,fingerLen[f]*0.25];
+    for(var j=0;j<3;j++){
+      var piv=new THREE.Group();
+      piv.position.set(sign*0.004, j===0?fingerY[f]:0, j===0?baseZ:-segLens[j-1]);
+      piv.userData.fan=(j===0?(f-1.5)*0.07:0);
+      parent.add(piv); pivots.push(piv);
+      var seg=new THREE.Mesh(
+        new THREE.CapsuleGeometry(fingerR[f]*(1-j*0.14),segLens[j],4,10),skinMat);
+      seg.rotation.x=Math.PI/2; seg.position.z=-segLens[j]/2;
+      piv.add(seg);
+      parent=piv;
+    }
+    fingers.push(pivots);
+  }
+  /* thumb on the upper edge, angled forward */
+  var thumbPivots=[], tParent=grp;
+  var thumbLens=[0.042,0.034];
+  for(var tj=0;tj<2;tj++){
+    var tpiv=new THREE.Group();
+    tpiv.position.set(sign*0.010, tj===0?0.040:0, tj===0?-0.020:-thumbLens[tj-1]);
+    tpiv.userData.baseX=(tj===0?-0.55:-0.25);
+    tParent.add(tpiv); thumbPivots.push(tpiv);
+    var tseg=new THREE.Mesh(
+      new THREE.CapsuleGeometry(0.0135-tj*0.002,thumbLens[tj],4,10),skinMat);
+    tseg.rotation.x=Math.PI/2; tseg.position.z=-thumbLens[tj]/2;
+    tpiv.add(tseg);
+    tParent=tpiv;
+  }
+  /* wrist + sleeve cuff trailing behind the grip */
+  var wrist=new THREE.Mesh(new THREE.CylinderGeometry(0.034,0.040,0.07,14),skinMat);
+  wrist.rotation.x=Math.PI/2; wrist.position.set(0,0,0.055); grp.add(wrist);
+  var cuff=new THREE.Mesh(new THREE.CylinderGeometry(0.052,0.062,0.10,16),sleeveMat);
+  cuff.rotation.x=Math.PI/2; cuff.position.set(0,0,0.125); grp.add(cuff);
+  var accentMat=new THREE.MeshStandardMaterial({color:0xc9a24d,roughness:0.4,
+    emissive:0xc9a24d,emissiveIntensity:0.35});
+  var trim=new THREE.Mesh(new THREE.TorusGeometry(0.053,0.007,8,24),accentMat);
+  trim.position.set(0,0,0.082); grp.add(trim);
+  return {group:grp,fingers:fingers,thumb:thumbPivots,isLeft:isLeft,
+    accentMat:accentMat};
+}
+function setHandCurl(ctrl,amount){
+  var hand=ctrl.userData.hand; if(!hand) return;
+  var sign=hand.isLeft?-1:1; /* curl toward the palm side */
+  var curl=0.22+Math.max(0,Math.min(1,amount))*0.95;
+  hand.fingers.forEach(function(pivots,f){
+    var jointK=[0.55,0.80,0.62];
+    pivots.forEach(function(piv,j){
+      piv.rotation.y=sign*curl*jointK[j]*(f===3?1.15:1);
+      piv.rotation.x=piv.userData.fan||0;
+    });
+  });
+  hand.thumb.forEach(function(piv,j){
+    piv.rotation.x=piv.userData.baseX;
+    piv.rotation.y=sign*(0.25+curl*0.45)*(j===0?1:0.7);
+  });
+}
+function attachHand(ctrl,isLeft){
+  if(ctrl.userData.hand&&ctrl.userData.hand.isLeft===isLeft) return;
+  if(ctrl.userData.hand) ctrl.remove(ctrl.userData.hand.group);
+  var hand=makeHand(isLeft);
+  ctrl.add(hand.group); ctrl.userData.hand=hand;
+  setHandCurl(ctrl,0.15);
+}
 
 /* ---------- controllers ---------- */
 var controllers=[], prevTip=[null,null], tipSpeed=[0,0];
@@ -1008,9 +1559,13 @@ var raycaster=new THREE.Raycaster(), tempMat=new THREE.Matrix4();
     new THREE.MeshStandardMaterial({color:i?0xd94f3d:0x4a90c4,roughness:0.4,
       emissive:i?0xd94f3d:0x4a90c4,emissiveIntensity:0.35}));
   handle.rotation.x=Math.PI/2; handle.position.z=-0.02; stick.add(handle);
-  var tip=new THREE.Mesh(new THREE.SphereGeometry(0.058,18,14),
-    new THREE.MeshStandardMaterial({color:0xfff0d0,emissive:0xffc46b,emissiveIntensity:0.9,roughness:0.4}));
-  tip.scale.set(1,0.82,0.55); tip.position.z=-0.09; stick.add(tip);
+  /* invisible palm contact point: the hand itself is the visual.
+     It sits on the palm side (left side for the right hand), which
+     is what strikes the drum. */
+  var tip=new THREE.Mesh(new THREE.SphereGeometry(0.03,10,8),
+    new THREE.MeshBasicMaterial({visible:false}));
+  tip.position.set(i===0?0.05:-0.05,0,-0.04); stick.add(tip);
+  handle.visible=false;
   var ray=new THREE.Line(
     new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),new THREE.Vector3(0,0,-4)]),
     new THREE.LineBasicMaterial({color:0xffe2a0,transparent:true,opacity:0.45}));
@@ -1024,9 +1579,15 @@ var raycaster=new THREE.Raycaster(), tempMat=new THREE.Matrix4();
      right hand taps down onto it. Model and strike target sit inside
      the holder at their old offsets from the drum centre, so both
      rotate together and the contact check follows the head. */
+  /* The held kotsuzumi is turned 180 degrees from before, so when it
+     is raised to the shoulder the striking face points forward
+     instead of back toward the player. */
+  var flip=new THREE.Group();
+  flip.position.set(0,0.03,-0.20); flip.rotation.z=Math.PI;
+  ctrl.add(flip);
   var holder=new THREE.Group();
-  holder.position.set(0,0.03,-0.20); holder.rotation.z=Math.PI/2;
-  ctrl.add(holder);
+  holder.rotation.z=Math.PI/2;
+  flip.add(holder);
   var model=kotsuzumi(0.95,0x2b2b30);
   model.traverse(function(o){ o.castShadow=false; }); /* static shadow map */
   model.rotation.z=Math.PI/2; model.rotation.y=0.25;
@@ -1049,14 +1610,16 @@ var raycaster=new THREE.Raycaster(), tempMat=new THREE.Matrix4();
   target.visible=false; holder.add(target);
   ctrl.userData.target=target; ctrl.userData.targetRing=targetRing;
   ctrl.userData.targetDisc=targetDisc;
-  ctrl.add(stick); rig.add(ctrl); controllers.push(ctrl);
+  ctrl.add(stick);
+  attachHand(ctrl,i===0);
+  rig.add(ctrl); controllers.push(ctrl);
   ctrl.addEventListener('connected',function(e){
     ctrl.userData.handedness=e.data.handedness;
     ctrl.userData.inputSource=e.data;
     var isLeft=e.data.handedness==='left';
+    attachHand(ctrl,isLeft);
+    ctrl.userData.tip.position.x=isLeft?0.05:-0.05;
     refreshHandVisuals();
-    var col=isLeft?0x4a90c4:0xd94f3d;
-    handle.material.color.setHex(col); handle.material.emissive.setHex(col);
   });
   ctrl.addEventListener('disconnected',function(){
     ctrl.userData.handedness=null; ctrl.userData.inputSource=null;
@@ -1064,19 +1627,30 @@ var raycaster=new THREE.Raycaster(), tempMat=new THREE.Matrix4();
     refreshHandVisuals();
   });
   ctrl.addEventListener('selectstart',function(){
-    ensureAudio();
     /* left trigger is the shirabe squeeze, not a strike/select
        (unless it is the only controller connected) */
     if(state.mode!=='view'&&ctrl.userData.handedness==='left'&&hasRightController()) return;
-    /* with both hands present the strike is hand-on-instrument contact,
-       not a button; the trigger only strikes as a one-controller fallback */
-    if(state.mode==='playing'||state.mode==='view'){
-      if(homeHit(ctrl)){ goHome(); return; }
-      if(state.mode==='playing'&&!hasBothControllers()) triggerHit(i);
+    if(paused){
+      var pHit=pauseHit(ctrl);
+      if(pHit){ pHit.action(); return; }
+      if(pausePlaqueHit(ctrl)){ resumeGame(); return; }
       return;
     }
-    var hit=panelHit(ctrl);
-    if(hit) hit.action();
+    /* the closed book on the left stand reopens with the right hand */
+    if(bookState==='closed'&&bookHit(ctrl)){ openBookReopen(); return; }
+    if(bookState==='open'){
+      var hit=panelHit(ctrl);
+      if(hit){ hit.action(); return; }
+      if(state.mode==='menu'||state.mode==='result') return;
+    }
+    /* with both hands present the strike is hand-on-instrument contact,
+       not a button; the trigger only strikes as a one-controller fallback */
+    if(state.mode==='playing'||state.mode==='practice'||state.mode==='view'){
+      if(pausePlaqueHit(ctrl)){ pauseGame(); return; }
+      if(homeHit(ctrl)){ goHome(); return; }
+      if((state.mode==='playing'||state.mode==='practice')&&!hasBothControllers())
+        triggerHit(i);
+    }
   });
 });
 function hasRightController(){
@@ -1104,12 +1678,19 @@ function refreshHandVisuals(){
     var viewing=state.mode==='view';
     if(ctrl.userData.model) ctrl.userData.model.visible=isLeft&&!viewing;
     if(ctrl.userData.target) ctrl.userData.target.visible=isLeft&&!viewing;
-    if(ctrl.userData.handle) ctrl.userData.handle.visible=viewing||!isLeft;
-    if(ctrl.userData.tip) ctrl.userData.tip.visible=viewing||!isLeft;
+    /* human hands in every mode; both hands while viewing */
+    if(ctrl.userData.hand) ctrl.userData.hand.group.visible=true;
+    if(ctrl.userData.handle) ctrl.userData.handle.visible=false;
   });
 }
+function bookHit(ctrl){
+  tempMat.identity().extractRotation(ctrl.matrixWorld);
+  raycaster.ray.origin.setFromMatrixPosition(ctrl.matrixWorld);
+  raycaster.ray.direction.set(0,0,-1).applyMatrix4(tempMat);
+  return raycaster.intersectObject(bookGroup,true).length>0;
+}
 function panelHit(ctrl){
-  if(!vrPanel.mesh.visible) return null;
+  if(bookState!=='open') return null;
   tempMat.identity().extractRotation(ctrl.matrixWorld);
   raycaster.ray.origin.setFromMatrixPosition(ctrl.matrixWorld);
   raycaster.ray.direction.set(0,0,-1).applyMatrix4(tempMat);
@@ -1123,25 +1704,83 @@ function panelHit(ctrl){
   }
   return null;
 }
+function pausePlaqueHit(ctrl){
+  if((state.mode!=='playing'&&state.mode!=='practice')||
+     !vrPauseBtn.mesh.visible) return false;
+  tempMat.identity().extractRotation(ctrl.matrixWorld);
+  raycaster.ray.origin.setFromMatrixPosition(ctrl.matrixWorld);
+  raycaster.ray.direction.set(0,0,-1).applyMatrix4(tempMat);
+  return raycaster.intersectObject(vrPauseBtn.mesh).length>0;
+}
+function pauseHit(ctrl){
+  if(!paused) return null;
+  tempMat.identity().extractRotation(ctrl.matrixWorld);
+  raycaster.ray.origin.setFromMatrixPosition(ctrl.matrixWorld);
+  raycaster.ray.direction.set(0,0,-1).applyMatrix4(tempMat);
+  var hits=raycaster.intersectObject(pausePanel3D.mesh);
+  if(!hits.length||!hits[0].uv) return null;
+  var px=hits[0].uv.x*pausePanel3D.canvas.width;
+  var py=(1-hits[0].uv.y)*pausePanel3D.canvas.height;
+  for(var i=0;i<pauseButtons.length;i++){
+    var b=pauseButtons[i];
+    if(px>=b.px&&px<=b.px+b.pw&&py>=b.py&&py<=b.py+b.ph) return b;
+  }
+  return null;
+}
 function homeHit(ctrl){
-  if((state.mode!=='playing'&&state.mode!=='view')||!vrHomeBtn.mesh.visible) return false;
+  if((state.mode!=='playing'&&state.mode!=='practice'&&state.mode!=='view')||
+     !vrHomeBtn.mesh.visible||bookState==='open') return false;
   tempMat.identity().extractRotation(ctrl.matrixWorld);
   raycaster.ray.origin.setFromMatrixPosition(ctrl.matrixWorld);
   raycaster.ray.direction.set(0,0,-1).applyMatrix4(tempMat);
   return raycaster.intersectObject(vrHomeBtn.mesh).length>0;
 }
+var hoveredPauseBtn=null;
 function updateHover(){
-  if(state.mode==='playing'||state.mode==='view'){
+  if(paused){
+    var ph=null;
+    for(var pi=0;pi<controllers.length;pi++){
+      if(controllers[pi].userData.handedness==='left'&&hasRightController()) continue;
+      ph=pauseHit(controllers[pi]);
+      if(ph) break;
+    }
+    if(ph!==hoveredPauseBtn){
+      if(hoveredPauseBtn) hoveredPauseBtn.hover=false;
+      hoveredPauseBtn=ph;
+      if(hoveredPauseBtn) hoveredPauseBtn.hover=true;
+      drawPausePanel();
+    }
+    return;
+  }
+  if(bookState==='closed'){
+    var bookHover=false;
+    for(var bi=0;bi<controllers.length;bi++){
+      var bc=controllers[bi];
+      if(bc.userData.handedness==='left'&&hasRightController()) continue;
+      if(bookHit(bc)){ bookHover=true; break; }
+    }
+    coverMat.emissiveIntensity=bookHover?0.85:0.12;
+  }else coverMat.emissiveIntensity=0.12;
+  if(bookState!=='open'&&(state.mode==='playing'||state.mode==='practice'||state.mode==='view')){
     /* only a hand that can actually select (not the squeezing left
        hand, while a right hand is present) lights the home button */
     var homeHover=false;
     for(var j=0;j<controllers.length;j++){
       var c=controllers[j];
-      if(state.mode==='playing'&&c.userData.handedness==='left'&&hasRightController()) continue;
+      if(state.mode!=='view'&&c.userData.handedness==='left'&&hasRightController()) continue;
       if(homeHit(c)){ homeHover=true; break; }
     }
     if(homeHover!==vrHomeHover){
       vrHomeHover=homeHover; drawVRHomeBtn(homeHover);
+    }
+    var pauseHover=false;
+    for(var pj=0;pj<controllers.length;pj++){
+      var pc=controllers[pj];
+      if(pc.userData.handedness==='left'&&hasRightController()) continue;
+      if(pausePlaqueHit(pc)){ pauseHover=true; break; }
+    }
+    if(pauseHover!==vrPauseHover){
+      vrPauseHover=pauseHover; drawVRPauseBtn(pauseHover);
     }
     return;
   }
@@ -1156,8 +1795,8 @@ function updateHover(){
   if(hoveredBtn) hoveredBtn.hover=false;
   hoveredBtn=hit;
   if(hoveredBtn) hoveredBtn.hover=true;
-  if(state.mode==='menu') showVRMenu();
-  else if(state.mode==='result') showVRResult(state.lastRank,state.lastLines);
+  if(bookContext==='result') showVRResult(state.lastRank,state.lastLines);
+  else showVRMenu(bookContext==='reopen');
 }
 /* ---------- audio ---------- */
 var AC=null, master=null;
@@ -1182,37 +1821,93 @@ function noiseBuffer(){
   for(var i=0;i<len;i++) d[i]=Math.random()*2-1;
   noiseBuffer.buf=buf; return buf;
 }
+/* Four strokes voiced from measured analysis of a real kotsuzumi
+   (frequencies and decays measured from a reference recording;
+   no recorded audio is used — this is pure synthesis):
+   チ bright dry snap, energy 700-950Hz centred ~820, decay ~0.35s,
+      sharp attack.
+   タ same high band 760-990Hz but thicker/stronger, decay ~0.55s.
+   プ low and soft, fundamental ~250Hz, modest partials ~600/750Hz,
+      decay ~0.25s, muffled.
+   ポン bright high ring dominated by ~824Hz, flanked by ~775Hz
+      (0.24) and ~727Hz (0.13), with low body resonance ~248Hz
+      (0.22) and ~284Hz (0.16) underneath; pitch steady around
+      820Hz with no wobble. Decay is fast — down to roughly
+      0.62 / 0.30 / 0.09 of the strike at 0.05 / 0.10 / 0.15s —
+      then a thin tail rings on past a second (see env below).
+   partials: [Hz, relative level, decay seconds] at the reference
+   squeeze for that stroke (ref = shirabe multiplier there), so the
+   sounding pitch matches the measurement in normal play while the
+   left-trigger squeeze still bends pitch exactly as before.
+   A voice with env instead gives [seconds, relative level] gain
+   points, and each partial's third value then scales those times
+   (the low body partials die sooner than the 824Hz ring). */
+var KOTSU_VOICES=[
+  {ref:0.95, amp:0.50, attack:0.002,
+   noise:{type:'bandpass',freq:3000,q:0.9,amp:0.30,dur:0.025},
+   partials:[[745,0.50,0.26],[820,1.00,0.35],[930,0.42,0.22],[1640,0.07,0.08]]},
+  {ref:0.95, amp:0.62, attack:0.003,
+   noise:{type:'bandpass',freq:2300,q:0.9,amp:0.26,dur:0.040},
+   partials:[[440,0.32,0.40],[780,0.68,0.48],[875,1.00,0.55],[985,0.48,0.38],[1750,0.10,0.14]]},
+  {ref:1.14, amp:0.55, attack:0.006,
+   noise:{type:'lowpass',freq:850,q:0.7,amp:0.10,dur:0.030},
+   partials:[[250,1.00,0.25],[500,0.14,0.16],[600,0.26,0.18],[750,0.18,0.14]]},
+  {ref:1.27, amp:0.66, attack:0.003,
+   noise:{type:'bandpass',freq:1800,q:1.0,amp:0.18,dur:0.035},
+   env:[[0.05,0.62],[0.10,0.30],[0.15,0.085],[0.35,0.040],
+        [0.80,0.018],[1.40,0.002]],
+   partials:[[248,0.22,0.55],[284,0.16,0.60],[727,0.13,0.80],
+             [775,0.24,0.90],[824,1.00,1.00]]}
+];
 function kotsuSound(laneIdx,when,vel,squeeze,pressure){
   if(!AC) return;
-  var t=when||AC.currentTime, v=vel||1, lane=LANES[laneIdx];
+  var t=when||AC.currentTime, v=vel||1;
   var sq=(squeeze===undefined?state.squeeze:squeeze);
   var p=(pressure===undefined?0.65:Math.max(0,Math.min(1,pressure)));
   /* left trigger (shirabe) raises the pitch: ポン most, others a little */
   var mult=laneIdx===3?0.72+0.55*sq:(laneIdx===2?0.92+0.22*sq:0.95+0.12*sq);
-  /* right trigger (strike pressure): light = soft, muted, chi-like;
-     full = sharp, strong, ringing, pon-like. Continuous in between. */
-  var base=lane.freq*mult*(0.97+0.06*p);
-  var dur=[0.09,0.16,0.28,0.34+0.38*sq][laneIdx]*(0.35+0.85*p);
-  var osc=AC.createOscillator(), g=AC.createGain();
-  osc.type='sine';
-  osc.frequency.setValueAtTime(base*(1.12+0.5*p),t);
-  osc.frequency.exponentialRampToValueAtTime(base,t+0.035);
-  g.gain.setValueAtTime((0.16+0.62*p)*v,t);
-  g.gain.exponentialRampToValueAtTime(0.001,t+dur);
-  osc.connect(g); g.connect(master); osc.start(t); osc.stop(t+dur+0.05);
-  var osc2=AC.createOscillator(), g2=AC.createGain();
-  osc2.type='triangle'; osc2.frequency.value=base*2.76;
-  g2.gain.setValueAtTime((0.03+0.15*p)*v,t);
-  g2.gain.exponentialRampToValueAtTime(0.001,t+dur*0.5);
-  osc2.connect(g2); g2.connect(master); osc2.start(t); osc2.stop(t+dur);
+  var voice=KOTSU_VOICES[laneIdx];
+  /* strike strength: louder, a touch brighter and longer; the measured
+     character of each stroke stays put */
+  var fScale=(mult/voice.ref)*(0.99+0.02*p);
+  var ampScale=voice.amp*(0.45+0.75*p)*v;
+  var durScale=(0.75+0.40*p)*(laneIdx===3?0.75+0.35*sq:1);
+  voice.partials.forEach(function(part){
+    var f=part[0]*fScale, dur=part[2]*durScale;
+    var level=ampScale*part[1]*(part[0]>1200?0.5+0.8*p:1);
+    var osc=AC.createOscillator(), g=AC.createGain();
+    osc.type='sine';
+    if(voice.pitchEnv){
+      voice.pitchEnv.forEach(function(pt,i){
+        if(i===0) osc.frequency.setValueAtTime(f*pt[1],t);
+        else osc.frequency.exponentialRampToValueAtTime(f*pt[1],t+pt[0]);
+      });
+    }else osc.frequency.value=f;
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.linearRampToValueAtTime(level,t+voice.attack);
+    if(voice.env){
+      /* fast measured drop, then a thin tail: gain follows the
+         voice's [seconds, relative level] points, times scaled
+         per partial so the body resonance dies before the ring */
+      dur=voice.env[voice.env.length-1][0]*part[2]*durScale;
+      voice.env.forEach(function(pt){
+        g.gain.exponentialRampToValueAtTime(
+          Math.max(0.0008,level*pt[1]),t+pt[0]*part[2]*durScale);
+      });
+    }else g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+    osc.connect(g); g.connect(master);
+    osc.start(t); osc.stop(t+dur+0.05);
+  });
+  var nz=voice.noise;
   var noise=AC.createBufferSource(); noise.buffer=noiseBuffer();
-  var bp=AC.createBiquadFilter(); bp.type='bandpass';
-  bp.frequency.value=(laneIdx===3?1200:900)+(laneIdx===3?2400:1800)*p; bp.Q.value=1.1;
+  var filt=AC.createBiquadFilter(); filt.type=nz.type;
+  filt.frequency.value=nz.freq*(0.85+0.35*p); filt.Q.value=nz.q;
   var ng=AC.createGain();
-  ng.gain.setValueAtTime((0.07+0.33*p)*v,t);
-  ng.gain.exponentialRampToValueAtTime(0.001,t+0.03+0.04*p);
-  noise.connect(bp); bp.connect(ng); ng.connect(master);
-  noise.start(t); noise.stop(t+0.08);
+  ng.gain.setValueAtTime(0.0001,t);
+  ng.gain.linearRampToValueAtTime(nz.amp*(0.35+0.85*p)*v,t+0.0015);
+  ng.gain.exponentialRampToValueAtTime(0.001,t+nz.dur*(0.7+0.5*p));
+  noise.connect(filt); filt.connect(ng); ng.connect(master);
+  noise.start(t); noise.stop(t+0.12);
 }
 function taikoSound(t,strong){
   var osc=AC.createOscillator(), g=AC.createGain();
@@ -1245,7 +1940,9 @@ function otsuSound(p){
 function playExhibitSound(item,speed){
   ensureAudio(); if(!AC) return;
   var p=Math.max(0.25,Math.min(1,0.25+speed*0.55));
-  if(item.type==='kotsu') kotsuSound(laneFromPressure(p),0,0.95,undefined,p);
+  if(item.type==='kotsu')
+    kotsuSound(renderer.xr.isPresenting?laneFromTriggers():laneFromPressure(p),
+      0,0.95,undefined,p);
   else if(item.type==='otsu') otsuSound(p);
   else taikoSound(AC.currentTime,p>0.55);
 }
@@ -1353,6 +2050,8 @@ function clearNotes(){
   state.chart=[];
 }
 function goHome(){
+  ensureAudio(); bookPause=false;
+  clearPause();
   releaseHeld(true); resetRig();
   state.mode='menu'; state.squeezeTouch=false; state.squeezeKey=false;
   state.score=0; state.combo=0; state.maxCombo=0;
@@ -1367,16 +2066,18 @@ function goHome(){
   refreshHandVisuals();
   document.getElementById('pads').style.display='none';
   document.getElementById('squeezeBtn').style.display='none';
+  document.getElementById('rightTrigBtn').style.display='none';
   document.getElementById('homeBtn').style.display='none';
   document.getElementById('resultView').classList.add('hidden');
   document.getElementById('menuView').classList.remove('hidden');
   document.getElementById('panel').classList.remove('hidden');
   judgeEl.style.opacity=0; kakegoeEl.style.opacity=0;
   judgeTimer=0; kakegoeTimer=0;
-  updateScoreUI(); showVRMenu();
+  updateScoreUI(); showVRMenu(false); startBookAnim(false);
 }
 function startGame(diffIdx){
-  ensureAudio();
+  ensureAudio(); bookPause=false;
+  clearPause();
   releaseHeld(true); resetRig(); laneGuides.visible=true;
   viewGuide.mesh.visible=false;
   document.getElementById('viewHint').style.display='none';
@@ -1397,28 +2098,61 @@ function startGame(diffIdx){
   state.mode='playing';
   refreshHandVisuals();
   clearHover();
-  ringGlow=[0,0,0,0];
-  vrPanel.mesh.visible=false; vrHud.mesh.visible=true; lastHudText='';
-  drawVRHud('構えて','音符と同じ音で打て（縁と輪の色が今の音）','#ffe9bb');
+  ringGlow=[0,0,0,0]; state.previewLane=-1;
+  startBookAnim(true);
+  vrHud.mesh.visible=true; lastHudText='';
+  drawVRHud('構えて','トリガーの組み合わせで音が決まる','#ffe9bb');
   document.getElementById('panel').classList.add('hidden');
   document.getElementById('pads').style.display='flex';
   document.getElementById('squeezeBtn').style.display='block';
+  document.getElementById('rightTrigBtn').style.display='block';
   document.getElementById('homeBtn').style.display='block';
   vrHomeBtn.mesh.visible=true;
-  updateScoreUI();
+  updateScoreUI(); setPauseUI();
 }
-var viewYaw=0, viewPitch=0;
+var viewYaw=0, viewPitch=0, viewLift=0;
+var PRACTICE_HINT='練習中：好きに叩ける。左トリガー（Shift）×右トリガー（Space）の組み合わせで、光る輪と音が変わる。';
+function enterPractice(){
+  ensureAudio(); bookPause=false;
+  clearPause();
+  releaseHeld(true); resetRig(); clearNotes(); clearHover();
+  state.mode='practice'; state.squeezeTouch=false; state.squeezeKey=false;
+  state.rightTouch=false; state.rightKey=false;
+  state.score=0; state.combo=0; state.maxCombo=0;
+  ringGlow=[0,0,0,0]; state.previewLane=-1;
+  laneGuides.visible=true;
+  viewGuide.mesh.visible=false;
+  startBookAnim(true);
+  vrHud.mesh.visible=true; lastHudText='';
+  drawVRHud('練習','トリガーの組み合わせで音が変わる','#ffe9bb');
+  document.getElementById('panel').classList.add('hidden');
+  document.getElementById('pads').style.display='flex';
+  document.getElementById('squeezeBtn').style.display='block';
+  document.getElementById('rightTrigBtn').style.display='block';
+  document.getElementById('homeBtn').style.display='block';
+  document.getElementById('viewHint').style.display='block';
+  setViewHint(PRACTICE_HINT);
+  document.getElementById('joy').style.display='none';
+  document.getElementById('putBtn').style.display='none';
+  judgeEl.style.opacity=0; kakegoeEl.style.opacity=0;
+  vrHomeBtn.mesh.visible=true;
+  refreshHandVisuals(); updateScoreUI(); setPauseUI();
+}
 function enterView(){
-  ensureAudio();
+  ensureAudio(); bookPause=false;
+  clearPause();
   releaseHeld(true); resetRig(); clearNotes(); clearHover();
   state.mode='view'; state.squeezeTouch=false; state.squeezeKey=false;
+  state.rightTouch=false; state.rightKey=false;
   viewYaw=0; viewPitch=0;
   laneGuides.visible=false;
-  vrPanel.mesh.visible=false; vrHud.mesh.visible=false;
+  startBookAnim(true);
+  vrHud.mesh.visible=false;
   gaugeGroup.visible=false;
   document.getElementById('panel').classList.add('hidden');
   document.getElementById('pads').style.display='none';
   document.getElementById('squeezeBtn').style.display='none';
+  document.getElementById('rightTrigBtn').style.display='none';
   document.getElementById('homeBtn').style.display='block';
   document.getElementById('viewHint').style.display='block';
   document.getElementById('joy').style.display='block';
@@ -1427,9 +2161,11 @@ function enterView(){
   refreshHandVisuals();
 }
 function endGame(){
-  state.mode='result'; state.squeezeTouch=false;
+  state.mode='result'; state.squeezeTouch=false; state.rightTouch=false;
+  clearPause();
   document.getElementById('pads').style.display='none';
   document.getElementById('squeezeBtn').style.display='none';
+  document.getElementById('rightTrigBtn').style.display='none';
   document.getElementById('homeBtn').style.display='none';
   vrHomeBtn.mesh.visible=false;
   vrHud.mesh.visible=false;
@@ -1441,7 +2177,7 @@ function endGame(){
   state.lastLines=[
     '得点 '+state.score.toLocaleString()+'　最大 '+state.maxCombo+' 連打',
     '見事 '+state.counts.perfect+'　良し '+state.counts.good+'　逃し '+state.counts.miss];
-  showVRResult(state.lastRank,state.lastLines);
+  showVRResult(state.lastRank,state.lastLines); startBookAnim(false);
   document.getElementById('rankTitle').textContent='結果　'+rank+'　'+rankWord;
   document.getElementById('resultStats').innerHTML=
     '得点 <b>'+state.score.toLocaleString()+'</b>　最大 <b>'+state.maxCombo+'</b> 連打<br>'+
@@ -1476,16 +2212,18 @@ function missNote(note){
   showJudge('逃し','#c98a7a'); updateScoreUI();
 }
 /* ---------- which of the four sounds ----------
-   Strike force alone decides the sound: a soft touch is チ, then
-   タ, プ, and a hard slap ポン. A note is judged ONLY when the
-   struck sound matches the note's lane; a wrong sound leaves the
-   note standing (it can still be re-struck inside the window, or
-   it passes as a miss). The current sound is shown in colour: the
-   matching ring in front lights up, and the edge of the held
-   drum's head takes the same colour. While the right hand is
-   still approaching, the colour previews the sound its current
-   speed would make, so the player can aim the force. */
+   The trigger combination decides the sound, not the strike speed
+   (speed only sets how loud/sharp it rings): neither trigger = チ,
+   right only = タ, left only = プ, both = ポン. A note is judged
+   ONLY when the struck sound matches the note's lane; a wrong
+   sound leaves the note standing. The current combination lights
+   its ring in front and colours the held drum's edge, in play and
+   in practice alike, so the player can set the sound before
+   striking. */
 function laneFromPressure(p){ return p<0.38?0:(p<0.58?1:(p<0.78?2:3)); }
+function laneFromTriggers(){
+  return (state.leftHeld?2:0)+(state.rightHeld?1:0);
+}
 function setDrumEdgeColor(laneIdx){
   var col=LANES[laneIdx].color;
   controllers.forEach(function(ctrl){
@@ -1495,8 +2233,10 @@ function setDrumEdgeColor(laneIdx){
     }
     if(ctrl.userData.targetDisc)
       ctrl.userData.targetDisc.material.color.setHex(col);
-    if(ctrl.userData.handedness==='right'&&ctrl.userData.tip)
-      ctrl.userData.tip.material.emissive.setHex(col);
+    if(ctrl.userData.handedness==='right'&&ctrl.userData.hand){
+      ctrl.userData.hand.accentMat.color.setHex(col);
+      ctrl.userData.hand.accentMat.emissive.setHex(col);
+    }
   });
 }
 function indicateLane(laneIdx,flash){
@@ -1530,7 +2270,11 @@ function wrongSound(laneIdx,pressure){
 function strikeLane(laneIdx,pressure){
   ensureAudio();
   indicateLane(laneIdx,true);
-  if(state.mode!=='playing'){ kotsuSound(laneIdx,0,0.9,undefined,pressure); return; }
+  if(state.mode!=='playing'){
+    kotsuSound(laneIdx,0,0.9,undefined,pressure);
+    if(state.mode==='practice') showJudge(LANES[laneIdx].name,LANES[laneIdx].css);
+    return;
+  }
   var now=AC.currentTime-state.songStart, near=nearestNote(now);
   if(near.note&&Math.abs(near.dt)<=0.22){
     if(near.note.lane===laneIdx) judgeHit(near.note,near.dt,pressure);
@@ -1539,11 +2283,16 @@ function strikeLane(laneIdx,pressure){
 }
 /* trigger in VR: nearest note in window, any lane */
 function triggerHit(){
-  if(state.mode!=='playing'||!AC) return;
-  /* trigger-only strike: how deep/fast the pull is sets the force,
-     and the force sets which of the four sounds it is */
-  var effP=Math.max(0.3,Math.min(1,Math.max(state.pressure,state.pressureVel*0.14)));
-  var lane=laneFromPressure(effP);
+  if((state.mode!=='playing'&&state.mode!=='practice')||!AC) return;
+  var lane=laneFromTriggers();
+  var effP=Math.min(1,0.38+lane*0.14+
+    Math.max(0,Math.min(0.3,state.pressureVel*0.08)));
+  if(state.mode==='practice'){
+    indicateLane(lane,true);
+    kotsuSound(lane,0,0.9,undefined,effP);
+    showJudge(LANES[lane].name,LANES[lane].css);
+    return;
+  }
   indicateLane(lane,true);
   var now=AC.currentTime-state.songStart, near=nearestNote(now);
   if(near.note&&Math.abs(near.dt)<=0.22){
@@ -1554,16 +2303,14 @@ function triggerHit(){
 /* swing hit: controller tip near a note that is at the hit plane */
 var tipWorld=new THREE.Vector3();
 function swingCheck(){
-  if(state.mode!=='playing'||!AC||hasBothControllers()) return;
+  if(state.mode!=='playing'||!AC||paused||bookPause||hasBothControllers()) return;
   var now=AC.currentTime-state.songStart;
   controllers.forEach(function(ctrl,i){
     if(ctrl.userData.handedness==='left'&&hasRightController()) return;
     if(tipSpeed[i]<0.75) return;
     ctrl.userData.tip.getWorldPosition(tipWorld);
-    /* swing force: trigger pressure, or swing speed if trigger is light */
-    var effP=Math.max(0,Math.min(1,
-      Math.max(state.pressure,0.3+(tipSpeed[i]-0.75)*0.4)));
-    var struckLane=laneFromPressure(effP);
+    var struckLane=laneFromTriggers();
+    var effP=Math.min(1,0.38+struckLane*0.14+(tipSpeed[i]-0.75)*0.15);
     indicatePreview(struckLane);
     state.chart.forEach(function(n){
       if(n.hit||n.missed||!n.mesh) return;
@@ -1592,10 +2339,10 @@ function pulseHaptic(ctrl,intensity,ms){
 function contactHit(impactSpeed,pos){
   ensureAudio();
   if(!AC) return;
-  /* tap speed is the strike force: a soft touch is a muted チ,
-     a fast slap a sharp ringing ポン */
-  var p=Math.max(0.22,Math.min(1,0.22+impactSpeed*0.62));
-  var lane=laneFromPressure(p);
+  /* the trigger combination picks the sound; tap speed only sets
+     how strongly it rings */
+  var lane=laneFromTriggers();
+  var p=Math.min(1,0.38+lane*0.14+impactSpeed*0.28);
   state.impact=p; contact.flash=1;
   indicateLane(lane,true);
   pulseHaptic(rightController(),0.35+0.65*p,60);
@@ -1608,16 +2355,20 @@ function contactHit(impactSpeed,pos){
       wrongSound(lane,p); return; /* wrong sound: no judgment */
     }
     /* outside the window: free strike, named so the player learns
-       which sound that force makes */
+       which sound that combination makes */
     kotsuSound(lane,0,0.85,undefined,p);
     showJudge(LANES[lane].name,LANES[lane].css);
     return;
   }
   kotsuSound(lane,0,0.85,undefined,p);
+  if(state.mode==='practice') showJudge(LANES[lane].name,LANES[lane].css);
 }
 function contactCheck(dt){
   contact.flash=Math.max(0,contact.flash-dt*5);
-  if(state.mode==='view'){ contact.prevDist=null; contact.prox=0; return; }
+  if((state.mode!=='playing'&&state.mode!=='practice')||bookPause||paused||
+     bookState==='open'||bookState==='opening'){
+    contact.prevDist=null; contact.prox=0; return;
+  }
   var left=leftController(), right=rightController();
   if(!left||!right||!left.userData.target){
     contact.prevDist=null; contact.prox=0; return;
@@ -1630,14 +2381,6 @@ function contactCheck(dt){
   var closing=(contact.prevDist!==null&&dt>0)
     ? (contact.prevDist-dist)/dt : 0;
   if(dist>0.23) contact.armed=true; /* hand lifted clear: ready again */
-  /* preview: while the hand approaches, light the ring and colour
-     the drum edge for the sound this speed would make on contact */
-  if(dist<0.60&&closing>0.08){
-    var rightSpd=tipSpeed[controllers.indexOf(right)]||0;
-    var predP=Math.max(0.22,Math.min(1,
-      0.22+Math.max(closing,rightSpd*0.7)*0.62));
-    indicatePreview(laneFromPressure(predP));
-  }
   var nowSec=performance.now()/1000;
   if(contact.armed&&dist<=0.155&&contact.prevDist!==null&&
      contact.prevDist>0.14&&closing>0.10&&nowSec-contact.lastAt>0.16){
@@ -1667,6 +2410,14 @@ function pollSqueeze(dt){
     else if(ctrl.userData.handedness==='right') rawP=Math.max(rawP,trig);
   });
   if(state.squeezeKey||state.squeezeTouch) target=1;
+  if(state.rightKey||state.rightTouch) rawP=1;
+  state.leftTrigVal=target; state.rightTrigVal=rawP;
+  state.leftHeld=target>0.45; state.rightHeld=rawP>0.45;
+  /* fingers curl with each hand's trigger */
+  controllers.forEach(function(ctrl){
+    if(ctrl.userData.handedness==='left') setHandCurl(ctrl,target);
+    else if(ctrl.userData.handedness==='right') setHandCurl(ctrl,rawP);
+  });
   state.squeeze+=(target-state.squeeze)*Math.min(1,dt*16);
   if(Math.abs(target-state.squeeze)<0.002) state.squeeze=target;
   /* right trigger: strike pressure, plus pull velocity for trigger-only hits */
@@ -1680,32 +2431,35 @@ function pollSqueeze(dt){
   /* squeezing the left hand alone never makes a sound, in the menu
      or in play: it only tightens the shirabe (pitch) silently, and
      the drum sounds when the right hand strikes the head */
-  gaugeGroup.visible=(state.mode==='playing');
+  gaugeGroup.visible=((state.mode==='playing'||state.mode==='practice')&&
+    bookState!=='open'&&bookState!=='opening');
   gaugeFill.scale.x=Math.max(0.001,state.squeeze);
   gaugeFill.material.color.setHSL(0.11-0.08*state.squeeze,0.9,0.55);
-  /* 打ち gauge: strength of the last hand contact, decaying */
+  /* 打ち gauge: how far the right trigger is pulled */
   state.impact*=Math.exp(-dt*2.2);
-  gaugeFill2.scale.x=Math.max(0.001,state.impact);
+  gaugeFill2.scale.x=Math.max(0.001,Math.max(state.pressure,state.impact));
   gaugeFill2.material.color.setHex(state.previewLane>=0?LANES[state.previewLane].color:0xff8a5c);
+  /* the trigger combination lights its ring (and the drum edge),
+     in play and in practice, before any strike */
+  if((state.mode==='playing'||state.mode==='practice')&&
+     bookState!=='open'&&bookState!=='opening'){
+    var comboLane=laneFromTriggers();
+    var laneChanged=(state.previewLane!==comboLane);
+    indicatePreview(comboLane);
+    if(state.mode==='practice'&&laneChanged)
+      drawVRHud(LANES[comboLane].name,
+        '左'+(state.leftHeld?'握る':'離す')+' × 右'+(state.rightHeld?'握る':'離す'),
+        LANES[comboLane].css);
+  }
   /* cords on the held instrument visibly tighten and glow */
   controllers.forEach(function(ctrl){
-    /* the striking palm swells and glows as it nears the head,
-       and flashes with the force of the contact */
-    if(ctrl.userData.handedness==='right'&&ctrl.userData.tip){
-      var ts=1+0.25*contact.prox+0.3*state.impact;
-      ctrl.userData.tip.scale.set(ts,ts*0.82,ts*0.55);
-      ctrl.userData.tip.material.emissiveIntensity=
-        0.6+1.6*contact.prox+2*state.impact;
-    }
+    if(ctrl.userData.handedness==='right'&&ctrl.userData.hand)
+      ctrl.userData.hand.accentMat.emissiveIntensity=
+        0.35+1.4*contact.prox+1.8*state.impact;
     var m=ctrl.userData.model;
     if(!m||!m.visible) return;
     var sq=state.squeeze, u=m.userData;
-    u.cords.forEach(function(c){
-      var r=1-0.38*sq;
-      c.mesh.position.x=c.x*r; c.mesh.position.z=c.z*r;
-      c.mesh.rotation.z=c.rz*(1-0.55*sq);
-      c.mesh.rotation.x=c.rx*(1-0.55*sq);
-    });
+    u.cords.forEach(function(c){ updateCord(c,sq); });
     u.heads.forEach(function(h){ h.mesh.position.y=h.y*(1-0.07*sq); });
     u.cordMat.emissiveIntensity=sq*0.9;
   });
@@ -1726,8 +2480,8 @@ function movePlayer(dx,dz){
   rig.position.x+=cx-headWorld.x; rig.position.z+=cz-headWorld.z;
   headWorld.x=cx; headWorld.z=cz;
   /* exhibit table */
-  if(headWorld.x>3.88&&headWorld.x<5.05&&headWorld.z>-6.05&&headWorld.z<-3.15){
-    var pushL=headWorld.x-3.88, pushB=headWorld.z+6.05, pushF=-3.15-headWorld.z;
+  if(headWorld.x>3.88&&headWorld.x<5.05&&headWorld.z>EXHIBIT_Z-1.45&&headWorld.z<EXHIBIT_Z+1.45){
+    var pushL=headWorld.x-3.88, pushB=headWorld.z-(EXHIBIT_Z-1.45), pushF=(EXHIBIT_Z+1.45)-headWorld.z;
     if(pushL<=pushB&&pushL<=pushF) rig.position.x-=pushL;
     else if(pushB<=pushF) rig.position.z-=pushB;
     else rig.position.z+=pushF;
@@ -1899,9 +2653,29 @@ function update(dt,tNow){
     if(prevTip[i]&&dt>0) tipSpeed[i]=tipWorld.distanceTo(prevTip[i])/dt;
     if(!prevTip[i]) prevTip[i]=new THREE.Vector3();
     prevTip[i].copy(tipWorld);
-    ctrl.userData.ray.visible=(state.mode!=='playing'||
-      ctrl.userData.handedness!=='left'||!hasRightController());
+    ctrl.userData.ray.visible=
+      ((state.mode!=='playing'&&state.mode!=='practice')||
+       ctrl.userData.handedness!=='left'||!hasRightController())&&
+      !(state.mode==='view'&&heldItem);
   });
+  updateBook(dt);
+  /* rings wait behind the open book; once it closes onto the stand
+     they come forward to the hit plane */
+  var ringTargetZ=(bookState==='open'||bookState==='opening')?-1.45:0;
+  laneGuides.position.z+=(ringTargetZ-laneGuides.position.z)*Math.min(1,dt*3.2);
+  /* a higher viewpoint while viewing the room */
+  var liftTarget=(state.mode==='view')?0.38:0;
+  viewLift+=(liftTarget-viewLift)*Math.min(1,dt*3.5);
+  rig.position.y=baseRigY;
+  headGroup.position.y=viewLift; /* viewpoint only; hands stay true */
+  if(state.mode==='playing'||state.mode==='practice'){
+    controllers.forEach(function(ctrl){
+      var gp=ctrl.userData.inputSource&&ctrl.userData.inputSource.gamepad;
+      var btn=!!(gp&&gp.buttons&&gp.buttons[5]&&gp.buttons[5].pressed);
+      if(btn&&!ctrl.userData.prevPauseBtn) togglePause();
+      ctrl.userData.prevPauseBtn=btn;
+    });
+  }
   updateHover();
   if(state.mode==='view') updateView(dt);
   contactCheck(dt);
@@ -1960,7 +2734,7 @@ function frame(time){
   /* flat menu/result: cap at ~30fps so the Quest browser panel stays
      responsive to taps; full rate while playing or presenting */
   var nowMs=(typeof time==='number'&&time>0)?time:performance.now();
-  if(!renderer.xr.isPresenting&&state.mode!=='playing'){
+  if(!renderer.xr.isPresenting&&state.mode!=='playing'&&state.mode!=='practice'){
     if(lastFlatRender&&nowMs-lastFlatRender<33) return;
     lastFlatRender=nowMs;
   }
@@ -1970,9 +2744,16 @@ function frame(time){
     showErr('エラー: '+e.message);
   }
   var presenting=renderer.xr.isPresenting;
-  vrPanel.mesh.visible=presenting&&(state.mode==='menu'||state.mode==='result');
-  vrHud.mesh.visible=presenting&&state.mode==='playing';
-  vrHomeBtn.mesh.visible=presenting&&(state.mode==='playing'||state.mode==='view');
+  bookGroup.visible=presenting||bookState!=='open';
+  vrHud.mesh.visible=presenting&&(state.mode==='playing'||state.mode==='practice')&&
+    bookState!=='open'&&!paused;
+  vrHomeBtn.mesh.visible=presenting&&
+    (state.mode==='playing'||state.mode==='practice'||state.mode==='view')&&
+    bookState!=='open'&&!paused;
+  vrPauseBtn.mesh.visible=presenting&&
+    (state.mode==='playing'||state.mode==='practice')&&
+    bookState!=='open'&&!paused;
+  pausePanel3D.mesh.visible=presenting&&paused;
   viewGuide.mesh.visible=presenting&&state.mode==='view';
   /* the home plaque travels with the rig, so it stays reachable
      after walking around the room (rig is reset for the game) */
@@ -1982,6 +2763,10 @@ function frame(time){
       rig.position.x+1.28*ca-2.2*sa, 2.02,
       rig.position.z-1.28*sa-2.2*ca);
     vrHomeBtn.mesh.rotation.y=rig.rotation.y;
+    vrPauseBtn.mesh.position.set(
+      rig.position.x+0.48*ca-2.2*sa, 2.02,
+      rig.position.z-0.48*sa-2.2*ca);
+    vrPauseBtn.mesh.rotation.y=rig.rotation.y;
   }
   if(!presenting){
     var asp=innerWidth/innerHeight;
@@ -2018,6 +2803,7 @@ document.querySelectorAll('.diff button').forEach(function(b){
   });
 });
 document.getElementById('startBtn').addEventListener('click',function(){startGame(state.diff);});
+document.getElementById('practiceBtn').addEventListener('click',function(){enterPractice();});
 document.getElementById('viewBtn').addEventListener('click',function(){enterView();});
 document.getElementById('putBtn').addEventListener('click',function(){releaseHeld(false);});
 /* flat viewing: drag to look around, tap an instrument to pick it up,
@@ -2080,6 +2866,10 @@ addEventListener('pointerup',function(e){
   joy.addEventListener('pointerup',endJoy);
   joy.addEventListener('pointercancel',endJoy);
 })();
+document.getElementById('pauseBtn').addEventListener('click',function(){pauseGame();});
+document.getElementById('resumeBtn').addEventListener('click',function(){resumeGame();});
+document.getElementById('restartBtn').addEventListener('click',function(){restartGame();});
+document.getElementById('pauseHomeBtn').addEventListener('click',function(){goHome();});
 document.getElementById('againBtn').addEventListener('click',function(){startGame(state.diff);});
 document.getElementById('menuBtn').addEventListener('click',goHome);
 document.getElementById('homeBtn').addEventListener('click',goHome);
@@ -2095,6 +2885,11 @@ squeezeBtn.addEventListener('pointerdown',function(e){
   e.preventDefault(); ensureAudio(); state.squeezeTouch=true;});
 ['pointerup','pointerleave','pointercancel'].forEach(function(ev){
   squeezeBtn.addEventListener(ev,function(){ state.squeezeTouch=false; });});
+var rightTrigBtn=document.getElementById('rightTrigBtn');
+rightTrigBtn.addEventListener('pointerdown',function(e){
+  e.preventDefault(); ensureAudio(); state.rightTouch=true;});
+['pointerup','pointerleave','pointercancel'].forEach(function(ev){
+  rightTrigBtn.addEventListener(ev,function(){ state.rightTouch=false; });});
 var KEYLANE={KeyD:0,KeyF:1,KeyJ:2,KeyK:3};
 addEventListener('keydown',function(e){
   keysDown[e.code]=true;
@@ -2104,7 +2899,15 @@ addEventListener('keydown',function(e){
     return;
   }
   if(e.repeat) return;
+  if(e.code==='KeyP'&&(state.mode==='playing'||state.mode==='practice')){
+    togglePause(); return;
+  }
+  if(e.code==='KeyR'&&(state.mode==='playing'||paused)){ restartGame(); return; }
+  if(e.code==='Escape'&&paused){ resumeGame(); return; }
   if(e.code==='Escape'&&state.mode!=='menu'){ goHome(); return; }
+  if(e.code==='Space'&&(state.mode==='playing'||state.mode==='practice')){
+    state.rightKey=true; e.preventDefault(); return;
+  }
   if(e.code in KEYLANE) strikeLane(KEYLANE[e.code]);
   else if(e.code==='Space'||e.code==='Enter'){
     if(state.mode==='menu') startGame(state.diff);
@@ -2115,6 +2918,7 @@ addEventListener('keydown',function(e){
 addEventListener('keyup',function(e){
   keysDown[e.code]=false;
   if(e.code==='ShiftLeft'||e.code==='ShiftRight') state.squeezeKey=false;
+  if(e.code==='Space') state.rightKey=false;
 });
 
 /* ---------- WebXR entry ----------
@@ -2148,10 +2952,10 @@ function refreshVRButton(){
       if(window.__cameFromFrameEscape&&!window.__isFramed()){
         vrBtn.classList.add('ready');
         window.__setVRStatus('直接表示で開けた。もう一度「VRに入る」を押して。'+window.__vrEnv());
-        vrNote.textContent='枠なしで開けたので、今度はそのままVRに入れる。「VRに入る」を押してほしい。VRの中では浮かぶ札の「序・破・急」を右手で指してトリガーで選ぶ。';
+        vrNote.textContent='枠なしで開けたので、今度はそのままVRに入れる。「VRに入る」を押してほしい。VRの中では説明の本の「序・破・急・練習・観覧」を右手で指してトリガーで選ぶ。';
       }else{
         window.__setVRStatus('没入VR対応。「VRに入る」を押せる。'+window.__vrEnv());
-        vrNote.textContent='VRに入ったら、浮かぶ札の「序・破・急」を右手で指してトリガーで選ぶ。演奏はボタンではなく、左手に持った小鼓の革に右手を当てて打つ。当てる速さでチ・タ・プ・ポンが決まり、音符と同じ音でないと判定されない。今の音は手元の小鼓の縁と目の前の輪の色で分かる。左トリガー／グリップを引くと調べを締めて音が高くなる。';
+        vrNote.textContent='VRに入ったら、説明の本の「序・破・急・練習・観覧」を右手で指してトリガーで選ぶ。選ぶと本は閉じて左の台に置かれ、右手で指してトリガーを引くとまた開く。演奏はボタンではなく、左手に持った小鼓の革に右手を当てて打つ。音はトリガーの組み合わせで決まる（両方離す＝チ、右だけ＝タ、左だけ＝プ、両方＝ポン）。今の音は手元の小鼓の縁と目の前の輪の色で分かる。';
       }
     }else{
       window.__setVRStatus('ブラウザは没入VR不可と回答。押すと直接試して理由を表示する。'+window.__vrEnv());
@@ -2256,7 +3060,7 @@ renderer.xr.addEventListener('sessionend',function(){
   vrStarting=false;
   baseRigY=0; rig.position.y=0; /* undo the 'local' eye-height compensation */
   if(heldItem) releaseHeld(true);
-  if(state.mode==='view') goHome();
+  if(state.mode==='view'||state.mode==='practice') goHome();
   vrBtn.disabled=false; vrBtn.textContent='VRに入る';
   window.__setVRStatus('VRを終了した。もう一度入れる。'+window.__vrEnv());
 });
